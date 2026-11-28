@@ -14,6 +14,7 @@ import {
   type MicroLoaderCategory,
   type MicroLoaderSpec,
 } from "@/components/dashboard/micro-loaders";
+import { compileSvgToLottie, downloadLottieJson } from "@/lib/lottie-exporter";
 import {
   MagnifyingGlass,
   Play,
@@ -23,6 +24,7 @@ import {
   Code,
   Activity,
   LockSimple,
+  DownloadSimple,
   CaretDown,
   CaretUp,
 } from "phosphor-react";
@@ -63,10 +65,13 @@ export const AnimationsPlayground: React.FC = () => {
   const [paused, setPaused] = useState(false);
   const [reducedPreview, setReducedPreview] = useState(false);
   const [showKeylines, setShowKeylines] = useState(true);
-  const [copiedType, setCopiedType] = useState<"jsx" | "svg" | null>(null);
+  const [copiedType, setCopiedType] = useState<
+    "jsx" | "svg" | "lottie-download" | "lottie-copy" | null
+  >(null);
   const previewStageRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
   const { user, isPrimaryAdmin, openAuthModal, logAuditEvent } = useAuth();
+  const isRegisteredUser = Boolean(user && user.emailVerified);
 
   const gestureCount = useMemo(
     () => MICRO_LOADERS.filter((item) => item.category === "gestures").length,
@@ -151,6 +156,67 @@ export const AnimationsPlayground: React.FC = () => {
         void logAuditEvent("export_copy", `Animation (svg): ${selectedLoader.name}`);
       }
       showToast(`Copied SVG markup for ${selectedLoader.name}`);
+      window.setTimeout(() => setCopiedType(null), 1800);
+    } catch {
+      showToast("Clipboard permission denied");
+    }
+  };
+
+  const handleLottieAuthRequired = () => {
+    if (user && !user.emailVerified) {
+      showToast("Please verify your email address to unlock Lottie file exports.");
+      openAuthModal("Verify your email address to download or copy Lottie (.json) animations.");
+      return;
+    }
+    showToast("Sign in or create an account to export Lottie files.");
+    openAuthModal(
+      "Lottie (.json) animation exports are available exclusively to registered users. Sign in or create a free account to continue."
+    );
+  };
+
+  const handleDownloadLottie = () => {
+    if (!isRegisteredUser) {
+      handleLottieAuthRequired();
+      return;
+    }
+    const svgEl = previewStageRef.current?.querySelector("svg");
+    if (!svgEl) return;
+    try {
+      const lottieDoc = compileSvgToLottie(svgEl, {
+        name: selectedLoader.name,
+        size,
+        speed,
+        reducedMotion: reducedPreview,
+      });
+      downloadLottieJson(lottieDoc, selectedLoader.id);
+      setCopiedType("lottie-download");
+      void logAuditEvent("export_download", `Animation (lottie): ${selectedLoader.name}`);
+      showToast(`Exported ${selectedLoader.id}.lottie.json (${size}×${size}px • ${speed}×)`);
+      window.setTimeout(() => setCopiedType(null), 1800);
+    } catch (error) {
+      console.error("Lottie export failed:", error);
+      showToast("Could not generate Lottie file. Please try again.");
+    }
+  };
+
+  const handleCopyLottie = async () => {
+    if (!isRegisteredUser) {
+      handleLottieAuthRequired();
+      return;
+    }
+    const svgEl = previewStageRef.current?.querySelector("svg");
+    if (!svgEl) return;
+    try {
+      const lottieDoc = compileSvgToLottie(svgEl, {
+        name: selectedLoader.name,
+        size,
+        speed,
+        reducedMotion: reducedPreview,
+      });
+      await navigator.clipboard.writeText(JSON.stringify(lottieDoc, null, 2));
+      setCopiedType("lottie-copy");
+      void logAuditEvent("export_copy", `Animation (lottie-json): ${selectedLoader.name}`);
+      showToast(`Copied Lottie JSON for ${selectedLoader.name}`);
       window.setTimeout(() => setCopiedType(null), 1800);
     } catch {
       showToast("Clipboard permission denied");
@@ -344,60 +410,132 @@ export const AnimationsPlayground: React.FC = () => {
             />
           </div>
 
-          {/* Copy Export Buttons (Locked to Admin) */}
-          <div className="space-y-2 pt-2 border-t border-[var(--sys-outline-variant)]">
-            {isPrimaryAdmin ? (
-              <>
+          {/* Lottie Export (Registered Users Only) + Code Exports (Admin Only) */}
+          <div className="space-y-3 pt-2 border-t border-[var(--sys-outline-variant)]">
+            {/* Registered-User Lottie Export */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="text-[var(--sys-on-surface-secondary)]">Lottie Export (.json)</span>
+                <span
+                  className={cn(
+                    "uppercase tracking-wider",
+                    isRegisteredUser
+                      ? "text-emerald-500 font-semibold"
+                      : "text-[var(--sys-on-surface-tertiary)]"
+                  )}
+                >
+                  {isRegisteredUser ? "Unlocked" : "Registered Users"}
+                </span>
+              </div>
+
+              {isRegisteredUser ? (
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={handleCopyJsx}
+                    onClick={handleDownloadLottie}
                     className="min-h-[40px] py-2 px-3 rounded-xl bg-[var(--sys-primary)] hover:opacity-95 text-[var(--sys-on-primary)] flex items-center justify-center gap-1.5 text-xs font-mono font-semibold transition-opacity cursor-pointer"
                   >
-                    {copiedType === "jsx" ? (
+                    {copiedType === "lottie-download" ? (
                       <>
                         <Check size={14} weight="bold" />
-                        <span>Copied JSX</span>
+                        <span>Exported</span>
                       </>
                     ) : (
                       <>
-                        <Copy size={14} />
-                        <span>Copy React JSX</span>
+                        <DownloadSimple size={14} weight="bold" />
+                        <span>Lottie .json</span>
                       </>
                     )}
                   </button>
                   <button
                     type="button"
-                    onClick={handleCopySvg}
+                    onClick={handleCopyLottie}
                     className="min-h-[40px] py-2 px-3 rounded-xl bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline-variant)] flex items-center justify-center gap-1.5 text-xs font-mono font-semibold text-[var(--sys-on-surface)] transition-colors cursor-pointer"
                   >
-                    {copiedType === "svg" ? (
+                    {copiedType === "lottie-copy" ? (
                       <>
                         <Check size={14} className="text-emerald-400" weight="bold" />
-                        <span>Copied SVG</span>
+                        <span>Copied JSON</span>
                       </>
                     ) : (
                       <>
-                        <Code size={14} className="text-[var(--sys-on-surface-tertiary)]" />
-                        <span>Copy SVG</span>
+                        <Copy size={14} className="text-[var(--sys-on-surface-tertiary)]" />
+                        <span>Copy Lottie</span>
                       </>
                     )}
                   </button>
                 </div>
-                <div className="px-3 py-2 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] truncate">
-                  {`<MicroLoaderPreview loader={${selectedLoader.id}} size={${size}} speed={${speed}} />`}
-                </div>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => handleLockedAttempt("inspector")}
-                className="w-full min-h-[40px] py-2 px-3 rounded-xl bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline)] flex items-center justify-center gap-1.5 text-xs font-mono font-semibold text-[var(--sys-on-surface-secondary)] transition-colors cursor-pointer"
-              >
-                <LockSimple size={14} weight="bold" className="text-[var(--sys-primary)]" />
-                <span>Exports Locked (Admin Only)</span>
-              </button>
-            )}
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleLottieAuthRequired}
+                  className="w-full min-h-[40px] py-2 px-3 rounded-xl bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline)] flex items-center justify-center gap-1.5 text-xs font-mono font-semibold text-[var(--sys-on-surface)] transition-colors cursor-pointer"
+                >
+                  <LockSimple size={14} weight="bold" className="text-[var(--sys-primary)]" />
+                  <span>
+                    {user && !user.emailVerified
+                      ? "Verify Email to Export Lottie"
+                      : "Sign In to Export Lottie (.json)"}
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {/* Admin-Only React JSX / SVG Source Exports */}
+            <div className="space-y-2 pt-2 border-t border-[var(--sys-outline-variant)]/70">
+              {isPrimaryAdmin ? (
+                <>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopyJsx}
+                      className="min-h-[40px] py-2 px-3 rounded-xl bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline-variant)] flex items-center justify-center gap-1.5 text-xs font-mono font-semibold text-[var(--sys-on-surface)] transition-colors cursor-pointer"
+                    >
+                      {copiedType === "jsx" ? (
+                        <>
+                          <Check size={14} className="text-emerald-400" weight="bold" />
+                          <span>Copied JSX</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} className="text-[var(--sys-on-surface-tertiary)]" />
+                          <span>Copy React JSX</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopySvg}
+                      className="min-h-[40px] py-2 px-3 rounded-xl bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline-variant)] flex items-center justify-center gap-1.5 text-xs font-mono font-semibold text-[var(--sys-on-surface)] transition-colors cursor-pointer"
+                    >
+                      {copiedType === "svg" ? (
+                        <>
+                          <Check size={14} className="text-emerald-400" weight="bold" />
+                          <span>Copied SVG</span>
+                        </>
+                      ) : (
+                        <>
+                          <Code size={14} className="text-[var(--sys-on-surface-tertiary)]" />
+                          <span>Copy SVG</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <div className="px-3 py-2 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] truncate">
+                    {`<MicroLoaderPreview loader={${selectedLoader.id}} size={${size}} speed={${speed}} />`}
+                  </div>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleLockedAttempt("inspector")}
+                  className="w-full min-h-[36px] py-1.5 px-3 rounded-xl bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline-variant)] flex items-center justify-center gap-1.5 text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] hover:text-[var(--sys-on-surface)] transition-colors cursor-pointer"
+                >
+                  <LockSimple size={12} weight="bold" className="text-[var(--sys-on-surface-tertiary)]" />
+                  <span>JSX &amp; SVG Source (Admin Only)</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
