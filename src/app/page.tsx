@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { SEED_PRESETS, type SeedConfig } from "@/lib/tokens";
-import { COMPONENT_SLUGS, type ComponentSlug } from "@/lib/component-registry";
+import React, { useState, useEffect, useMemo } from "react";
+import { SEED_PRESETS, computeLiveContrastPairs, type SeedConfig } from "@/lib/tokens";
+import { COMPONENT_REGISTRY, COMPONENT_SLUGS, type ComponentSlug } from "@/lib/component-registry";
 import { TOKEN_BUILD_METADATA } from "@/lib/tokens.generated";
-import { DocsShell, type DocSectionId } from "@/components/workbench/docs-shell";
+import { DOC_NAV_ITEMS, DocsShell, type DocSectionId } from "@/components/workbench/docs-shell";
 import { TokenEngineSection } from "@/components/workbench/token-engine-section";
 import { SurfacesGlassSection } from "@/components/workbench/surfaces-glass-section";
 import { TypographySection } from "@/components/workbench/typography-section";
@@ -53,9 +53,9 @@ export default function Home() {
     SEED_PRESETS.find((p) => p.name === portfolioSettings.defaultPresetName) ??
     SEED_PRESETS[0];
 
-  // Sync URL hash and ?spec= query param to focused documentation section
+  // Sync URL hash and ?spec= query param to focused documentation section (supports Back/Forward)
   useEffect(() => {
-    const syncFromHash = () => {
+    const syncFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
       const specParam = params.get("spec") as ComponentSlug | null;
       if (specParam && COMPONENT_SLUGS.includes(specParam)) {
@@ -66,12 +66,39 @@ export default function Home() {
       const hash = window.location.hash.replace("#", "") as DocSectionId;
       if (VALID_SECTIONS.includes(hash)) {
         setActiveSection(hash);
+        if (hash !== "components") {
+          setActiveSpecSlug(null);
+        }
+      } else {
+        setActiveSection("overview");
+        setActiveSpecSlug(null);
       }
     };
-    syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    window.addEventListener("hashchange", syncFromUrl);
+    return () => {
+      window.removeEventListener("popstate", syncFromUrl);
+      window.removeEventListener("hashchange", syncFromUrl);
+    };
   }, []);
+
+  // Update browser document title dynamically per active section or component spec
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (activeSection === "components" && activeSpecSlug) {
+      const spec = COMPONENT_REGISTRY[activeSpecSlug];
+      if (spec) {
+        document.title = `${spec.name} — RB Design System`;
+        return;
+      }
+    }
+    const navItem = DOC_NAV_ITEMS.find((item) => item.id === activeSection);
+    document.title =
+      activeSection === "overview" || !navItem
+        ? "RB Design System — Tokens, Foundations & UI Primitives"
+        : `${navItem.label} — RB Design System`;
+  }, [activeSection, activeSpecSlug]);
 
   // Sync live OKLCH seed parameters to root CSS variables
   useEffect(() => {
@@ -90,8 +117,11 @@ export default function Home() {
       setActiveSpecSlug(null);
     }
     if (typeof window !== "undefined") {
-      const nextHash = id === "overview" ? "" : `#${id}`;
-      window.history.replaceState(null, "", nextHash || window.location.pathname);
+      const nextUrl = id === "overview" ? window.location.pathname : `${window.location.pathname}#${id}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentUrl !== nextUrl) {
+        window.history.pushState({ section: id }, "", nextUrl);
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -100,7 +130,11 @@ export default function Home() {
     setActiveSection("components");
     setActiveSpecSlug(slug);
     if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", "#components");
+      const nextUrl = `${window.location.pathname}?spec=${slug}#components`;
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentUrl !== nextUrl) {
+        window.history.pushState({ section: "components", spec: slug }, "", nextUrl);
+      }
       window.setTimeout(() => {
         const el = document.getElementById("inline-component-spec");
         if (el) {
@@ -156,7 +190,7 @@ export default function Home() {
       id: "icons",
       group: "Library",
       title: "Icons",
-      summary: "Unified multi-library icon playground supporting Lucide, Phosphor, and Material Symbols.",
+      summary: "Unified multi-library icon playground supporting Material Symbols, Phosphor, and custom media icons.",
       icon: Sparkle,
     },
     {
@@ -170,10 +204,19 @@ export default function Home() {
       id: "export",
       group: "Ship",
       title: "Export & Accessibility",
-      summary: "WCAG AAA verification plus instant exports for Tailwind v4, Figma Variables, JSON, and AI.",
+      summary:
+        "WCAG 2.2 checks, member starter CSS & Lottie exports, plus full Tailwind, Figma, and AI bundles by approval.",
       icon: Code,
     },
   ];
+
+  const livePrimaryContrast = useMemo(() => {
+    const pairs = computeLiveContrastPairs(seed);
+    const bodyPair = pairs.find((p) => p.id === "body-canvas");
+    const ratio = bodyPair ? (theme === "dark" ? bodyPair.darkRatio : bodyPair.lightRatio) : 16.2;
+    const passing = pairs.filter((p) => p.lightPass && p.darkPass).length;
+    return { ratio: ratio.toFixed(1), passing, total: pairs.length };
+  }, [seed, theme]);
 
   return (
     <DocsShell
@@ -198,15 +241,17 @@ export default function Home() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] leading-[1.08] text-[var(--sys-on-surface)] max-w-3xl text-balance">
-              Design tokens, primitives, and foundations — built to ship.
+              Perceptual design tokens, primitives, and motion — interactive by default.
             </h1>
 
             <p className="text-base text-[var(--sys-on-surface-secondary)] max-w-2xl leading-relaxed">
-              A focused, perceptual OKLCH design system pairing{" "}
+              An interactive OKLCH design system workbench pairing{" "}
               <strong className="font-medium text-[var(--sys-on-surface)]">
                 Geist Sans &amp; Mono
               </strong>{" "}
-              with accessible React 19 primitives and ready-to-use token exports for code and Figma.
+              with accessible React 19 primitives. Explore every foundation live, sign in for
+              starter CSS seeds and Lottie animations, or request reviewer approval for full
+              Tailwind, Figma, and AI bundles.
             </p>
           </section>
 
@@ -293,7 +338,8 @@ export default function Home() {
           <section className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 text-xs text-[var(--sys-on-surface-tertiary)] tabular-nums">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck size={14} className="text-emerald-500" />
-              WCAG 2.2 AAA (16.2:1 contrast)
+              WCAG 2.2 AAA ({livePrimaryContrast.ratio}:1 ink · {livePrimaryContrast.passing}/
+              {livePrimaryContrast.total} dual-mode pairs)
             </span>
             <span>{totalTokens} semantic tokens</span>
             <span>Tailwind CSS v4 + W3C DTCG</span>
@@ -328,7 +374,7 @@ export default function Home() {
 
       {activeSection === "animations" && <AnimationsPlayground />}
 
-      {activeSection === "accessibility" && <UsabilityChecksSection theme={theme} />}
+      {activeSection === "accessibility" && <UsabilityChecksSection theme={theme} seed={seed} />}
 
       {activeSection === "export" && <ExportCompilerSection seed={seed} />}
     </DocsShell>

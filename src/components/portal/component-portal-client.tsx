@@ -32,7 +32,6 @@ import {
   X,
   Info,
   Cube,
-  Lock,
   LockKey,
   SignOut,
 } from "phosphor-react";
@@ -58,7 +57,6 @@ const STATE_MODES: { id: InteractiveStateMode; label: string; badge: string }[] 
 export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
   initialSlug,
   embedded = false,
-  onSelectSlug,
   onClose,
 }) => {
   const spec = COMPONENT_REGISTRY[initialSlug] ?? COMPONENT_REGISTRY["form-field"];
@@ -72,8 +70,6 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
   const {
     user,
     isAdmin,
-    canCopySnippets,
-    portfolioSettings,
     openAuthModal,
     openAdminConsole,
     signOutUser,

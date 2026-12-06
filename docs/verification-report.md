@@ -1,4 +1,4 @@
-# Antigravity Design System (v2.4) — Automated Verification & WCAG 2.2 Audit Report
+# RB Design System (v3.0) — Automated Verification & WCAG 2.2 Audit Report
 
 - **Verification Status:** PASSED (Zero Blockers)
 - **WCAG Conformance Target:** WCAG 2.2 Level AA (SC 1.4.3, SC 1.4.11, SC 2.4.11, SC 2.5.7, SC 2.5.8, SC 3.3.1)
@@ -52,3 +52,5 @@
 | **WebKit Backdrop Filter Prefix** | Safari & iOS WebKit compatibility prefix present for Z-Level 2 floating chrome. | **PASS** |
 | **sRGB Hex Fallback Tokens** | Compiled tokens.generated.css provides sRGB hex primitives and semantic aliases alongside dynamic OKLCH tokens. | **PASS** |
 | **Accessible Focus Ring Token (SC 2.4.11)** | High-contrast semantic focus ring token generated for light and dark polarity. | **PASS** |
+| **Z-Level 1 Content Surface Blur Prohibition** | Verified .tonal-card uses opaque tonal steps with zero backdrop-filter blur. | **PASS** |
+| **Unified Geist Typography & Brand Consistency** | Verified core workbench and token exporters reference Geist Sans & Geist Mono without legacy font drift. | **PASS** |

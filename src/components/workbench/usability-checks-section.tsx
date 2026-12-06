@@ -1,29 +1,38 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
-  RefreshCw,
+  CheckCircle as CheckCircle2,
+  Warning as AlertTriangle,
+  ArrowsClockwise as RefreshCw,
+  ArrowsLeftRight,
   Monitor,
-  Smartphone,
+  DeviceMobile as Smartphone,
   Keyboard,
   Eye,
   Compass,
-  Layers,
-  Type,
-  Sparkles,
+  Stack as Layers,
+  TextT as Type,
+  Sparkle as Sparkles,
   Check,
   X,
   Gauge,
-} from "lucide-react";
+} from "phosphor-react";
 import { cn } from "@/lib/utils";
 import { SlidingTabList } from "@/components/ui/sliding-tab-list";
 import { useToast } from "@/components/ui/toast-provider";
+import { TOKEN_BUILD_METADATA } from "@/lib/tokens.generated";
+import {
+  computeLiveContrastPairs,
+  computeWcagContrast,
+  getContrastSandboxSwatches,
+  type SeedConfig,
+} from "@/lib/tokens";
 
 interface UsabilityChecksSectionProps {
   theme: "dark" | "light";
+  seed: SeedConfig;
 }
 
 type UsabilityTab = "checks" | "guidelines" | "compatibility";
@@ -52,73 +61,6 @@ interface BrowserCapability {
   fallback: string;
 }
 
-interface VerifiedContrastPair {
-  pair: string;
-  tokens: string;
-  criterion: string;
-  threshold: string;
-  lightRatio: string;
-  darkRatio: string;
-}
-
-const VERIFIED_CONTRAST_PAIRS: VerifiedContrastPair[] = [
-  {
-    pair: "Primary Body Ink on Base Canvas",
-    tokens: "--sys-color-text-primary / --sys-color-surface-canvas",
-    criterion: "SC 1.4.3 (AAA)",
-    threshold: ">= 7.0:1",
-    lightRatio: "17.47:1",
-    darkRatio: "17.68:1",
-  },
-  {
-    pair: "Secondary Label Ink on Base Canvas",
-    tokens: "--sys-color-text-secondary / --sys-color-surface-canvas",
-    criterion: "SC 1.4.3 (AAA)",
-    threshold: ">= 7.0:1",
-    lightRatio: "9.78:1",
-    darkRatio: "8.57:1",
-  },
-  {
-    pair: "Muted Helper Ink on Base Canvas",
-    tokens: "--sys-color-text-muted / --sys-color-surface-canvas",
-    criterion: "SC 1.4.3 (AA)",
-    threshold: ">= 4.5:1",
-    lightRatio: "6.51:1",
-    darkRatio: "5.95:1",
-  },
-  {
-    pair: "Button Label on Primary Action",
-    tokens: "--sys-color-text-on-action / --sys-color-action-primary",
-    criterion: "SC 1.4.3 (AA)",
-    threshold: ">= 4.5:1",
-    lightRatio: "6.39:1",
-    darkRatio: "7.72:1",
-  },
-  {
-    pair: "Validation Error Ink on Subtle Banner",
-    tokens: "--sys-color-feedback-error / --sys-color-feedback-error-bg",
-    criterion: "SC 1.4.3 / 3.3.1",
-    threshold: ">= 4.5:1",
-    lightRatio: "7.12:1",
-    darkRatio: "7.03:1",
-  },
-  {
-    pair: "Focus-Visible Ring on Base Canvas",
-    tokens: "--sys-color-border-focus / --sys-color-surface-canvas",
-    criterion: "SC 2.4.11 Focus",
-    threshold: ">= 3.0:1",
-    lightRatio: "6.12:1",
-    darkRatio: "8.38:1",
-  },
-  {
-    pair: "Control Border on Recessed Well",
-    tokens: "--sys-color-border-default / --sys-color-surface-lowest",
-    criterion: "SC 1.4.11 UI",
-    threshold: ">= 3.0:1",
-    lightRatio: "6.80:1",
-    darkRatio: "6.14:1",
-  },
-];
 
 interface UsabilityGuideline {
   id: string;
@@ -226,7 +168,7 @@ const PLATFORM_MATRIX: PlatformSupportRow[] = [
     baseline: "v111+ (Blink)",
     category: "Desktop",
     status: "Full Support",
-    notes: "Native OKLCH gamut, variable Newsreader optical sizing, backdrop-filter, and CSS :has().",
+    notes: "Native OKLCH gamut, Geist variable typography, backdrop-filter, and CSS :has().",
   },
   {
     platform: "Safari (macOS)",
@@ -320,7 +262,7 @@ function collectBrowserCapabilities(): BrowserCapability[] {
       feature: "Variable Optical Font Sizing",
       apiCheck: "CSS.supports('font-optical-sizing', 'auto')",
       supported: supportsCss("font-optical-sizing", "auto"),
-      fallback: "Static Manrope / Georgia / monospace font stack",
+      fallback: "System sans-serif and monospace fallback font stack",
     },
     {
       id: "clipboard",
@@ -380,7 +322,7 @@ function collectLiveDomChecks(): LiveCheckResult[] {
   // 4. Typography & legibility check
   const bodyStyle = window.getComputedStyle(document.body);
   const bodyFontSize = parseFloat(bodyStyle.fontSize || "16");
-  const activeFont = bodyStyle.fontFamily.split(",")[0]?.replace(/["']/g, "").trim() || "Manrope";
+  const activeFont = bodyStyle.fontFamily.split(",")[0]?.replace(/["']/g, "").trim() || "Geist";
 
   // 5. User media preferences check
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -429,7 +371,7 @@ function collectLiveDomChecks(): LiveCheckResult[] {
       status: bodyFontSize >= 14 ? "pass" : "advisory",
       metric: `${activeFont} · ${bodyFontSize}px base`,
       detail:
-        "Confirms readable base font scaling (>= 14px) with Manrope UI sans, Newsreader optical display serif, and IBM Plex Mono.",
+        "Confirms readable base font scaling (>= 14px) with Geist Sans for interface typography and Geist Mono for tokens and tabular numerals.",
     },
     {
       id: "focus-ring-audit",
@@ -455,7 +397,7 @@ function collectLiveDomChecks(): LiveCheckResult[] {
   ];
 }
 
-export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ theme }) => {
+export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ theme, seed }) => {
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<UsabilityTab>("checks");
   const [selectedCategory, setSelectedCategory] = useState<GuidelineCategory>("All");
@@ -463,7 +405,26 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
   const [capabilities, setCapabilities] = useState<BrowserCapability[]>([]);
   const [lastAudited, setLastAudited] = useState<string>("Ready");
   const [auditState, setAuditState] = useState<"idle" | "scanning" | "complete">("idle");
+  const [fgSwatchId, setFgSwatchId] = useState<string>("text-primary");
+  const [bgSwatchId, setBgSwatchId] = useState<string>("canvas");
   const scanTimersRef = useRef<number[]>([]);
+
+  const liveContrastPairs = useMemo(() => computeLiveContrastPairs(seed), [seed]);
+  const dualModePassCount = useMemo(
+    () => liveContrastPairs.filter((p) => p.lightPass && p.darkPass).length,
+    [liveContrastPairs]
+  );
+
+  const sandboxSwatches = useMemo(
+    () => getContrastSandboxSwatches(seed, theme),
+    [seed, theme]
+  );
+  const fgSwatch = sandboxSwatches.find((s) => s.id === fgSwatchId) ?? sandboxSwatches[3];
+  const bgSwatch = sandboxSwatches.find((s) => s.id === bgSwatchId) ?? sandboxSwatches[0];
+  const sandboxRatio = useMemo(
+    () => computeWcagContrast(fgSwatch.colour, bgSwatch.colour),
+    [fgSwatch.colour, bgSwatch.colour]
+  );
 
   const runLiveAudit = useCallback(() => {
     const nextChecks = collectLiveDomChecks();
@@ -562,22 +523,18 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
     <section id="usability" className="scroll-mt-24 space-y-8">
       {/* Section Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[var(--sys-outline-variant)]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-[var(--sys-primary)]">
-            <span>Quality Assurance &amp; Standards</span>
-            <span className="text-[var(--sys-on-surface-quaternary)]">·</span>
-            <span>WCAG 2.2 AA / AAA</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--sys-on-surface)]">
-            Usability Guidelines,{" "}
-            <span className="font-serif italic font-normal text-[var(--sys-primary)]">
-              Compatibility &amp; Checks
-            </span>
+        <div className="space-y-1.5">
+          <p className="text-xs font-mono uppercase tracking-wider text-[var(--sys-primary)]">
+            Ship / Accessibility &amp; QA
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
+            Accessibility, Compatibility &amp; QA
           </h2>
-          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-3xl leading-relaxed">
+          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-2xl leading-relaxed">
             Real-time DOM and browser capability audits paired with actionable usability rules and
             cross-platform fallback guarantees. Every check runs live against the active{" "}
-            <strong className="text-[var(--sys-on-surface)] capitalize">{theme}</strong> theme.
+            <strong className="font-medium text-[var(--sys-on-surface)] capitalize">{theme}</strong>{" "}
+            theme.
           </p>
         </div>
 
@@ -637,7 +594,7 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
       </div>
 
       {/* Summary Telemetry Ribbon */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
+      <div id="usability-summary" className="scroll-mt-24 grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
         <div className="tonal-card p-4 space-y-1">
           <div className="text-[11px] font-medium text-[var(--sys-on-surface-tertiary)] flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
@@ -652,10 +609,22 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
         <div className="tonal-card p-4 space-y-1">
           <div className="text-[11px] font-medium text-[var(--sys-on-surface-tertiary)] flex items-center gap-1.5">
             <Gauge className="w-3.5 h-3.5 text-[var(--sys-primary)]" />
-            <span>Contrast Pairs</span>
+            <span>Live Contrast Pairs</span>
           </div>
           <div className="text-2xl font-bold text-[var(--sys-on-surface)]">
-            11/11 <span className="text-xs font-medium text-emerald-500">Dual-Mode AA+</span>
+            {dualModePassCount}/{liveContrastPairs.length}{" "}
+            <span
+              className={cn(
+                "text-xs font-medium",
+                dualModePassCount === liveContrastPairs.length
+                  ? "text-emerald-500"
+                  : "text-amber-500"
+              )}
+            >
+              {dualModePassCount === liveContrastPairs.length
+                ? "Dual-Mode AA+"
+                : `${liveContrastPairs.length - dualModePassCount} Advisory`}
+            </span>
           </div>
         </div>
 
@@ -683,12 +652,13 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
       </div>
 
       {/* Mode Switcher Tabs */}
-      <SlidingTabList
-        activeKey={activeTab}
-        ariaLabel="Usability, compatibility and checks views"
-        className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)]"
-        indicatorClassName="rounded-[var(--sys-radius-md)] bg-[var(--sys-primary)] shadow-sm"
-      >
+      <div id="usability-tabs" className="scroll-mt-24">
+        <SlidingTabList
+          activeKey={activeTab}
+          ariaLabel="Usability, compatibility and checks views"
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)]"
+          indicatorClassName="rounded-[var(--sys-radius-md)] bg-[var(--sys-primary)] shadow-sm"
+        >
         {(
           [
             { id: "checks", label: "Live Automated Checks", icon: ShieldCheck },
@@ -717,7 +687,8 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
             </button>
           );
         })}
-      </SlidingTabList>
+        </SlidingTabList>
+      </div>
 
       {/* TAB 1: LIVE AUTOMATED CHECKS */}
       {activeTab === "checks" && (
@@ -765,20 +736,31 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
             ))}
           </div>
 
-          {/* Verified Dual-Polarity Contrast Table */}
-          <div className="tonal-card overflow-hidden">
+          {/* Live Dual-Polarity Contrast Audit Matrix */}
+          <div id="usability-contrast" className="scroll-mt-24 tonal-card overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--sys-outline-variant)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-[var(--sys-on-surface)]">
-                  Dual-Polarity Contrast Audit Matrix
+                  Live Dual-Polarity Contrast Audit Matrix
                 </h3>
                 <p className="text-xs text-[var(--sys-on-surface-secondary)]">
-                  Automated token-pair contrast ratios verified by{" "}
-                  <code className="font-mono">npm run verify:wcag</code> across Light and Dark modes.
+                  Computed in real time via OKLCH → sRGB relative luminance for{" "}
+                  <strong className="font-medium text-[var(--sys-on-surface)]">{seed.name}</strong>{" "}
+                  (Hue {seed.hue}° · Chroma {seed.chroma}), matching{" "}
+                  <code className="font-mono">npm run verify:wcag</code>.
                 </p>
               </div>
-              <span className="text-xs font-mono font-semibold text-emerald-500">
-                Zero Blockers · WCAG 2.2 AA/AAA
+              <span
+                className={cn(
+                  "text-xs font-mono font-semibold shrink-0",
+                  dualModePassCount === liveContrastPairs.length
+                    ? "text-emerald-500"
+                    : "text-amber-500"
+                )}
+              >
+                {dualModePassCount === liveContrastPairs.length
+                  ? `All ${liveContrastPairs.length} Pairs Pass · WCAG 2.2 AA/AAA`
+                  : `${dualModePassCount}/${liveContrastPairs.length} Passing · Check Highlighted Seed Pairs`}
               </span>
             </div>
 
@@ -795,30 +777,189 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--sys-outline-variant)] tabular-nums">
-                  {VERIFIED_CONTRAST_PAIRS.map((row) => (
-                    <tr key={row.pair} className="hover:bg-[var(--sys-surface-high)]/35 transition-colors">
+                  {liveContrastPairs.map((row) => (
+                    <tr key={row.id} className="hover:bg-[var(--sys-surface-high)]/35 transition-colors">
                       <td className="py-3 px-5 font-semibold text-[var(--sys-on-surface)]">
                         {row.pair}
                       </td>
                       <td className="py-3 px-4 font-mono text-[11px] text-[var(--sys-on-surface-secondary)]">
                         {row.tokens}
                       </td>
-                      <td className="py-3 px-4 text-[var(--sys-on-surface-secondary)]">
+                      <td className="py-3 px-4 text-[var(--sys-on-surface-secondary)] whitespace-nowrap">
                         {row.criterion}
                       </td>
-                      <td className="py-3 px-4 font-mono text-right text-[var(--sys-on-surface-tertiary)]">
-                        {row.threshold}
+                      <td className="py-3 px-4 font-mono text-right text-[var(--sys-on-surface-tertiary)] whitespace-nowrap">
+                        {row.thresholdLabel}
                       </td>
-                      <td className="py-3 px-4 font-mono font-semibold text-right text-emerald-500">
-                        {row.lightRatio}
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <span className="inline-flex items-center justify-end gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-bold border border-black/15"
+                            style={{ backgroundColor: row.lightBg, color: row.lightFg }}
+                          >
+                            Aa
+                          </span>
+                          <span
+                            className={cn(
+                              "font-mono font-semibold",
+                              row.lightPass ? "text-emerald-500" : "text-amber-500"
+                            )}
+                          >
+                            {row.lightRatio.toFixed(2)}:1
+                          </span>
+                        </span>
                       </td>
-                      <td className="py-3 px-5 font-mono font-semibold text-right text-emerald-500">
-                        {row.darkRatio}
+                      <td className="py-3 px-5 text-right whitespace-nowrap">
+                        <span className="inline-flex items-center justify-end gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-bold border border-white/15"
+                            style={{ backgroundColor: row.darkBg, color: row.darkFg }}
+                          >
+                            Aa
+                          </span>
+                          <span
+                            className={cn(
+                              "font-mono font-semibold",
+                              row.darkPass ? "text-emerald-500" : "text-amber-500"
+                            )}
+                          >
+                            {row.darkRatio.toFixed(2)}:1
+                          </span>
+                        </span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          {/* Interactive Token Contrast Checker Sandbox */}
+          <div className="tonal-card p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-[var(--sys-on-surface)]">
+                  Interactive Token Contrast Checker
+                </h3>
+                <p className="text-xs text-[var(--sys-on-surface-secondary)]">
+                  Pair any two live{" "}
+                  <span className="capitalize font-medium text-[var(--sys-on-surface)]">{theme}</span>{" "}
+                  tokens from <strong className="font-medium text-[var(--sys-on-surface)]">{seed.name}</strong>{" "}
+                  to verify WCAG 2.2 AA and AAA ratios before shipping.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setFgSwatchId(bgSwatchId);
+                  setBgSwatchId(fgSwatchId);
+                }}
+                className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline-variant)] text-xs font-medium text-[var(--sys-on-surface)] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer transition-colors"
+              >
+                <ArrowsLeftRight className="w-3.5 h-3.5 text-[var(--sys-primary)]" />
+                <span>Swap Pair</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+              <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="space-y-1.5 block">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--sys-on-surface-tertiary)]">
+                    Foreground Token
+                  </span>
+                  <select
+                    value={fgSwatch.id}
+                    onChange={(e) => setFgSwatchId(e.target.value)}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline)] text-xs font-medium text-[var(--sys-on-surface)] cursor-pointer"
+                  >
+                    {sandboxSwatches.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.label} ({s.token})
+                      </option>
+                    ))}
+                  </select>
+                  <div className="text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] truncate">
+                    {fgSwatch.colour}
+                  </div>
+                </label>
+
+                <label className="space-y-1.5 block">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--sys-on-surface-tertiary)]">
+                    Background Token
+                  </span>
+                  <select
+                    value={bgSwatch.id}
+                    onChange={(e) => setBgSwatchId(e.target.value)}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline)] text-xs font-medium text-[var(--sys-on-surface)] cursor-pointer"
+                  >
+                    {sandboxSwatches.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.label} ({s.token})
+                      </option>
+                    ))}
+                  </select>
+                  <div className="text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] truncate">
+                    {bgSwatch.colour}
+                  </div>
+                </label>
+              </div>
+
+              <div
+                className="lg:col-span-4 rounded-xl border border-[var(--sys-outline)] p-4 flex flex-col justify-center gap-1.5"
+                style={{ backgroundColor: bgSwatch.colour, color: fgSwatch.colour }}
+              >
+                <div className="text-base font-semibold tracking-tight">
+                  The quick brown fox jumps over the lazy dog
+                </div>
+                <div className="text-xs opacity-95">
+                  14px body text specimen · {fgSwatch.token} on {bgSwatch.token}
+                </div>
+              </div>
+
+              <div className="lg:col-span-3 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] p-4 flex flex-col justify-between gap-3 tabular-nums">
+                <div>
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--sys-on-surface-tertiary)]">
+                    Live Ratio
+                  </div>
+                  <div className="text-2xl font-bold font-mono text-[var(--sys-on-surface)]">
+                    {sandboxRatio.toFixed(2)}:1
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] font-mono font-semibold">
+                  <div
+                    className={cn(
+                      "px-1.5 py-1 rounded border",
+                      sandboxRatio >= 3.0
+                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500"
+                        : "bg-amber-500/10 border-amber-500/30 text-amber-500"
+                    )}
+                  >
+                    UI {sandboxRatio >= 3.0 ? "PASS" : "FAIL"}
+                  </div>
+                  <div
+                    className={cn(
+                      "px-1.5 py-1 rounded border",
+                      sandboxRatio >= 4.5
+                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500"
+                        : "bg-amber-500/10 border-amber-500/30 text-amber-500"
+                    )}
+                  >
+                    AA {sandboxRatio >= 4.5 ? "PASS" : "FAIL"}
+                  </div>
+                  <div
+                    className={cn(
+                      "px-1.5 py-1 rounded border",
+                      sandboxRatio >= 7.0
+                        ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500"
+                        : "bg-[var(--sys-surface-low)] border-[var(--sys-outline-variant)] text-[var(--sys-on-surface-tertiary)]"
+                    )}
+                  >
+                    AAA {sandboxRatio >= 7.0 ? "PASS" : "—"}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -962,7 +1103,8 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
                 Cross-Browser, Mobile &amp; Assistive Compatibility Matrix
               </h3>
               <p className="text-xs text-[var(--sys-on-surface-secondary)] mt-0.5">
-                Verified baseline engines and assistive platforms supported by Antigravity Design System v2.4.
+                Verified baseline engines and assistive platforms supported by RB Design System v
+                {TOKEN_BUILD_METADATA.version}.
               </p>
             </div>
 

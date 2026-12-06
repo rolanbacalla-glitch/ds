@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { SlidingTabList } from "@/components/ui/sliding-tab-list";
 import { useToast } from "@/components/ui/toast-provider";
 import { useAuth } from "@/components/auth/auth-provider";
-import { ADMIN_EMAIL } from "@/lib/firebase";
 import {
   MICRO_LOADERS,
   MicroLoaderPreview,
@@ -70,7 +69,7 @@ export const AnimationsPlayground: React.FC = () => {
   >(null);
   const previewStageRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
-  const { user, isPrimaryAdmin, openAuthModal, logAuditEvent } = useAuth();
+  const { user, canCopySnippets, openAuthModal, logAuditEvent } = useAuth();
   const isRegisteredUser = Boolean(user && user.emailVerified);
 
   const gestureCount = useMemo(
@@ -118,14 +117,14 @@ export const AnimationsPlayground: React.FC = () => {
     if (user?.emailVerified) {
       void logAuditEvent("blocked_export_attempt", `Animation (${kind}): ${selectedLoader.name}`);
     }
-    showToast(`Exports are locked — available only under ${ADMIN_EMAIL}.`);
+    showToast("Request export approval to copy raw React JSX and SVG source code.");
     openAuthModal(
-      `Animation code exports are temporarily locked and restricted to ${ADMIN_EMAIL}.`
+      "Lottie (.json) exports are unlocked for all registered members. Request approval below to unlock raw React JSX & SVG source exports."
     );
   };
 
   const handleCopyJsx = async () => {
-    if (!isPrimaryAdmin) {
+    if (!canCopySnippets) {
       handleLockedAttempt("jsx");
       return;
     }
@@ -143,7 +142,7 @@ export const AnimationsPlayground: React.FC = () => {
   };
 
   const handleCopySvg = async () => {
-    if (!isPrimaryAdmin) {
+    if (!canCopySnippets) {
       handleLockedAttempt("svg");
       return;
     }
@@ -227,25 +226,20 @@ export const AnimationsPlayground: React.FC = () => {
     <section id="animations" className="scroll-mt-24 space-y-10">
       {/* Section Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[var(--sys-outline-variant)]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-[var(--sys-primary)]">
-            <span>07 // ANIMATIONS, LOADERS &amp; GESTURES</span>
-            <span className="text-[var(--sys-on-surface-quaternary)]">•</span>
-            <span>60FPS TOKENISED SVG + CSS</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--sys-on-surface)]">
-            Micro-Animation Library &amp;{" "}
-            <span className="font-serif italic font-normal text-[var(--sys-primary)]">
-              Live Customiser
-            </span>
+        <div className="space-y-1.5">
+          <p className="text-xs font-mono uppercase tracking-wider text-[var(--sys-primary)]">
+            Library / Animations
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
+            Micro-Animations &amp; Gestures
           </h2>
-          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-3xl leading-relaxed">
+          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-2xl leading-relaxed">
             A curated library of{" "}
-            <strong className="text-[var(--sys-on-surface)]">
+            <strong className="font-medium text-[var(--sys-on-surface)]">
               {loaderCount} minimalist geometric loaders
             </strong>{" "}
             and{" "}
-            <strong className="text-[var(--sys-on-surface)]">
+            <strong className="font-medium text-[var(--sys-on-surface)]">
               {gestureCount} touch &amp; pointer gesture icons
             </strong>{" "}
             built with zero-dependency SVG and GPU-composited CSS keyframes. Every animation
@@ -481,9 +475,9 @@ export const AnimationsPlayground: React.FC = () => {
               )}
             </div>
 
-            {/* Admin-Only React JSX / SVG Source Exports */}
+            {/* Approved-Reviewer & Admin React JSX / SVG Source Exports */}
             <div className="space-y-2 pt-2 border-t border-[var(--sys-outline-variant)]/70">
-              {isPrimaryAdmin ? (
+              {canCopySnippets ? (
                 <>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -532,7 +526,7 @@ export const AnimationsPlayground: React.FC = () => {
                   className="w-full min-h-[36px] py-1.5 px-3 rounded-xl bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline-variant)] flex items-center justify-center gap-1.5 text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] hover:text-[var(--sys-on-surface)] transition-colors cursor-pointer"
                 >
                   <LockSimple size={12} weight="bold" className="text-[var(--sys-on-surface-tertiary)]" />
-                  <span>JSX &amp; SVG Source (Admin Only)</span>
+                  <span>JSX &amp; SVG Source (Request Approval)</span>
                 </button>
               )}
             </div>

@@ -114,7 +114,9 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
       if (user?.emailVerified) {
         void logAuditEvent("blocked_export_attempt", `Component snippet: ${id}`);
       }
-      openAuthModal("Copying component TSX source code is protected for portfolio viewing.");
+      openAuthModal(
+        "Component TSX source snippets unlock for approved reviewers. Sign in or submit a brief access request to continue."
+      );
       return;
     }
     navigator.clipboard.writeText(text);
@@ -159,21 +161,16 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
     <section id="components" className="scroll-mt-24 space-y-10">
       {/* Section Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[var(--sys-outline-variant)]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-[var(--sys-primary)]">
-            <span>UI Components</span>
-            <span className="text-[var(--sys-on-surface-quaternary)]">•</span>
-            <span>Ready-to-Use Building Blocks</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--sys-on-surface)]">
-            Interactive{" "}
-            <span className="font-serif italic font-normal text-[var(--sys-primary)]">
-              Building Blocks
-            </span>
+        <div className="space-y-1.5">
+          <p className="text-xs font-mono uppercase tracking-wider text-[var(--sys-primary)]">
+            Library / Components
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
+            Interactive Components
           </h2>
-          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-3xl leading-relaxed">
+          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-2xl leading-relaxed">
             Every button, input, toggle, and table automatically adapts to your chosen brand colour
-            and light/dark mode while maintaining full keyboard navigation and screen reader support.
+            and light/dark mode whilst maintaining full keyboard navigation and screen reader support.
           </p>
         </div>
 
@@ -186,7 +183,7 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
       {/* Specimen Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* 04.1: Buttons & Interactive Shape Bounce */}
-        <div className="lg:col-span-6 tonal-card p-6 flex flex-col justify-between space-y-6">
+        <div id="comp-buttons" className="scroll-mt-24 lg:col-span-6 tonal-card p-6 flex flex-col justify-between space-y-6">
           <div className="flex items-center justify-between border-b border-[var(--sys-outline-variant)] pb-3.5">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">
@@ -431,7 +428,7 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
         </div>
 
         {/* 04.3: Inputs, Search & Semantic Callout Banners */}
-        <div className="lg:col-span-5 tonal-card p-6 space-y-5">
+        <div id="comp-inputs" className="scroll-mt-24 lg:col-span-5 tonal-card p-6 space-y-5">
           <div className="border-b border-[var(--sys-outline-variant)] pb-3.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">
               Inputs & Alerts
@@ -505,7 +502,7 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
         </div>
 
         {/* 04.4: Clean Data Table */}
-        <div className="lg:col-span-7 tonal-card p-6 flex flex-col justify-between space-y-4">
+        <div id="comp-table" className="scroll-mt-24 lg:col-span-7 tonal-card p-6 flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--sys-outline-variant)] pb-3.5">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">
@@ -574,7 +571,7 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
       </div>
 
       {/* 04.5: Deep-Link Interactive Component Guides (/components/[componentName]) */}
-      <div className="tonal-card p-6 space-y-5">
+      <div id="comp-specs" className="scroll-mt-24 tonal-card p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--sys-outline-variant)] pb-4">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">

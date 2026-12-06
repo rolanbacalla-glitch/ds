@@ -291,9 +291,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return Boolean(exportApproval);
   }, [user, currentEmailVerified, exportApproval]);
 
-  // Temporary hard lock: downloads & exports are restricted exclusively to rolan.bacalla@gmail.com
-  const canExport = isPrimaryAdmin;
-  const canCopySnippets = isPrimaryAdmin;
+  // Permission resolution: admins and approved viewers always have access; otherwise honour portfolio lock toggles
+  const canExport = isAdmin || isApprovedForExport || !portfolioSettings.exportLockEnabled;
+  const canCopySnippets = isAdmin || isApprovedForExport || !portfolioSettings.copyLockEnabled;
 
   const openAuthModal = useCallback((reason?: string) => {
     setAuthModalReason(reason ?? null);

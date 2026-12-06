@@ -4,22 +4,22 @@ import React, { useState, useEffect, useRef, useId } from "react";
 import {
   X,
   Lock,
-  Mail,
-  KeyRound,
+  EnvelopeSimple as Mail,
+  Key as KeyRound,
   ShieldCheck,
   Eye,
-  EyeOff,
-  CheckCircle2,
-  AlertCircle,
-  RefreshCw,
+  EyeSlash as EyeOff,
+  CheckCircle as CheckCircle2,
+  WarningCircle as AlertCircle,
+  ArrowsClockwise as RefreshCw,
   ArrowRight,
   Globe,
-  Smartphone,
-  ChevronDown,
-  ExternalLink,
+  DeviceMobile as Smartphone,
+  CaretDown as ChevronDown,
+  ArrowSquareOut as ExternalLink,
   Copy,
   Check,
-} from "lucide-react";
+} from "phosphor-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ADMIN_EMAIL } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
@@ -104,6 +104,9 @@ export const AuthModal: React.FC = () => {
 const AuthModalDialog: React.FC = () => {
   const {
     user,
+    canExport,
+    myAccessRequest,
+    portfolioSettings,
     authModalReason,
     closeAuthModal,
     signInWithGoogle,
@@ -113,6 +116,7 @@ const AuthModalDialog: React.FC = () => {
     resendVerificationEmail,
     refreshUserStatus,
     sendResetPassword,
+    submitAccessRequest,
     signOutUser,
   } = useAuth();
 
@@ -122,9 +126,11 @@ const AuthModalDialog: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [busyProvider, setBusyProvider] = useState<"google" | "apple" | "email" | "verify" | null>(
-    null
-  );
+  const [organisation, setOrganisation] = useState(myAccessRequest?.organisation ?? "");
+  const [requestReason, setRequestReason] = useState(myAccessRequest?.reason ?? "");
+  const [busyProvider, setBusyProvider] = useState<
+    "google" | "apple" | "email" | "verify" | "request" | null
+  >(null);
   const [authError, setAuthError] = useState<ParsedAuthError | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [copiedDomain, setCopiedDomain] = useState(false);
@@ -136,6 +142,9 @@ const AuthModalDialog: React.FC = () => {
   const emailId = useId();
   const passwordId = useId();
   const nameId = useId();
+
+  const orgId = useId();
+  const reasonId = useId();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -150,6 +159,24 @@ const AuthModalDialog: React.FC = () => {
 
   const busy = busyProvider !== null;
   const needsVerification = Boolean(user && !user.emailVerified);
+  const isSignedInVerified = Boolean(user && user.emailVerified);
+
+  const handleAccessRequestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusyProvider("request");
+    setAuthError(null);
+    setInfoMsg(null);
+    try {
+      await submitAccessRequest(organisation, requestReason);
+      setInfoMsg("Your export access request has been sent for review.");
+    } catch (err) {
+      setAuthError({
+        message: err instanceof Error ? err.message : "Could not submit your request.",
+      });
+    } finally {
+      setBusyProvider(null);
+    }
+  };
 
   const handleGoogle = async () => {
     setBusyProvider("google");
@@ -237,7 +264,13 @@ const AuthModalDialog: React.FC = () => {
               id={titleId}
               className="text-xl font-bold tracking-tight text-[var(--sys-on-surface)]"
             >
-              {needsVerification ? "Verify Your Email Address" : "Sign in to Continue"}
+              {needsVerification
+                ? "Verify Your Email Address"
+                : isSignedInVerified
+                  ? canExport
+                    ? "Export Access Active"
+                    : "Request Full Export Access"
+                  : "Sign in to Continue"}
             </h2>
             {authModalReason && (
               <p className="text-xs text-[var(--sys-on-surface-secondary)] leading-relaxed">
@@ -317,6 +350,139 @@ const AuthModalDialog: React.FC = () => {
                   className="text-xs text-[var(--sys-on-surface-tertiary)] hover:text-[var(--sys-on-surface)] py-1 cursor-pointer"
                 >
                   Sign out and use another account
+                </button>
+              </div>
+            </div>
+          ) : isSignedInVerified ? (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--sys-on-surface)] min-w-0">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span className="truncate">Signed in as {user?.email}</span>
+                  </div>
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--sys-primary-container)] text-[var(--sys-on-primary-container)] shrink-0">
+                    {canExport ? "Full Access" : "Member"}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--sys-on-surface-secondary)] leading-relaxed">
+                  {canExport
+                    ? "Your account has full export privileges for Tailwind v4 CSS, Figma DTCG tokens, DESIGN.md, IDE rules, component snippets, and Lottie animations."
+                    : "Your member account already unlocks Lottie (.json) animation exports and starter theme CSS previews. Request approval below for full compiled bundles and source snippets."}
+                </p>
+              </div>
+
+              {authError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-xl bg-[var(--bg-feedback-error-subtle)] border border-[var(--border-feedback-error)] text-xs text-[var(--text-feedback-error)] flex items-start gap-2"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{authError.message}</span>
+                </div>
+              )}
+
+              {infoMsg && (
+                <div
+                  role="status"
+                  className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-600 dark:text-emerald-400 flex items-start gap-2"
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{infoMsg}</span>
+                </div>
+              )}
+
+              {!canExport && myAccessRequest && (
+                <div className="p-3.5 rounded-xl bg-[var(--sys-surface-low)] border border-[var(--sys-outline)] text-xs space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-[var(--sys-on-surface)]">
+                      Current Request Status
+                    </span>
+                    <span className="font-mono uppercase text-[10px] px-2 py-0.5 rounded bg-[var(--sys-surface-high)] text-[var(--sys-primary)]">
+                      {myAccessRequest.status}
+                    </span>
+                  </div>
+                  <p className="text-[var(--sys-on-surface-secondary)]">
+                    {myAccessRequest.organisation} — {myAccessRequest.reason}
+                  </p>
+                </div>
+              )}
+
+              {!canExport && portfolioSettings.allowAccessRequests && (
+                <form onSubmit={handleAccessRequestSubmit} className="space-y-3">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor={orgId}
+                      className="block text-xs font-medium text-[var(--sys-on-surface-secondary)]"
+                    >
+                      Organisation or Team
+                    </label>
+                    <input
+                      id={orgId}
+                      type="text"
+                      required
+                      maxLength={100}
+                      value={organisation}
+                      onChange={(e) => setOrganisation(e.target.value)}
+                      placeholder="e.g. Studio North / Design Systems"
+                      className="w-full min-h-[42px] px-3.5 py-2 rounded-[var(--sys-radius-md)] bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline)] focus:border-[var(--sys-primary)] text-sm text-[var(--sys-on-surface)] outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor={reasonId}
+                      className="block text-xs font-medium text-[var(--sys-on-surface-secondary)]"
+                    >
+                      How would you like to use the exports?
+                    </label>
+                    <textarea
+                      id={reasonId}
+                      required
+                      minLength={5}
+                      maxLength={400}
+                      rows={3}
+                      value={requestReason}
+                      onChange={(e) => setRequestReason(e.target.value)}
+                      placeholder="Briefly describe your evaluation or project context…"
+                      className="w-full px-3.5 py-2.5 rounded-[var(--sys-radius-md)] bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline)] focus:border-[var(--sys-primary)] text-sm text-[var(--sys-on-surface)] outline-none resize-none"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full min-h-[44px] px-4 py-2.5 rounded-[var(--sys-radius-md)] bg-[var(--sys-primary)] hover:opacity-95 text-[var(--sys-on-primary)] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-opacity cursor-pointer disabled:opacity-50"
+                  >
+                    <span>
+                      {busyProvider === "request"
+                        ? "Submitting Request…"
+                        : myAccessRequest
+                          ? "Update Access Request"
+                          : "Submit Export Access Request"}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </form>
+              )}
+
+              <div className="flex items-center justify-between pt-2 border-t border-[var(--sys-outline-variant)]">
+                <button
+                  type="button"
+                  onClick={closeAuthModal}
+                  className="text-xs font-medium text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)] cursor-pointer"
+                >
+                  Continue exploring
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await signOutUser();
+                    closeAuthModal();
+                  }}
+                  className="text-xs text-[var(--sys-on-surface-tertiary)] hover:text-[var(--sys-on-surface)] cursor-pointer"
+                >
+                  Sign out
                 </button>
               </div>
             </div>
@@ -632,13 +798,16 @@ const AuthModalDialog: React.FC = () => {
                 )}
               </div>
 
-              {/* Admin Recognition Notice */}
+              {/* Access Tiers Notice */}
               <div className="p-3.5 rounded-2xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] flex items-start gap-2.5 text-[11px] text-[var(--sys-on-surface-secondary)] leading-relaxed">
                 <ShieldCheck className="w-4 h-4 text-[var(--sys-primary)] shrink-0 mt-0.5" />
                 <span>
-                  Viewing the portfolio is open to everyone. Signing in via Google as{" "}
-                  <strong className="font-mono text-[var(--sys-on-surface)]">{ADMIN_EMAIL}</strong>{" "}
-                  automatically unlocks full Admin Console controls and unrestricted exports.
+                  Exploring the workbench is open to everyone. Signing in immediately unlocks{" "}
+                  <strong className="font-medium text-[var(--sys-on-surface)]">
+                    Lottie (.json) exports &amp; Starter Theme CSS
+                  </strong>
+                  , and lets you request full bundle approval from{" "}
+                  <strong className="font-mono text-[var(--sys-on-surface)]">{ADMIN_EMAIL}</strong>.
                 </span>
               </div>
             </>

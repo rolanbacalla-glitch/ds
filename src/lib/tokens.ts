@@ -110,18 +110,330 @@ export function computeTonalScale(hue: number, baseChroma: number): TonalStop[] 
   });
 }
 
+/* ============================================================================
+   WCAG 2.2 Perceptual Contrast Engine (Exact OKLCH / sRGB Relative Luminance)
+   ============================================================================ */
+
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
+/**
+ * Converts OKLCH (L in [0,1], C >= 0, H in degrees) to linear sRGB via Björn Ottosson's Oklab matrices.
+ */
+export function oklchToLinearSrgb(l: number, c: number, hDeg: number): [number, number, number] {
+  const hRad = (hDeg * Math.PI) / 180;
+  const a = c * Math.cos(hRad);
+  const b = c * Math.sin(hRad);
+
+  const l_ = l + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = l - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = l - 0.0894841775 * a - 1.291485548 * b;
+
+  const l3 = l_ * l_ * l_;
+  const m3 = m_ * m_ * m_;
+  const s3 = s_ * s_ * s_;
+
+  const r = clamp01(+4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3);
+  const g = clamp01(-1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3);
+  const bl = clamp01(-0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3);
+
+  return [r, g, bl];
+}
+
+export function relativeLuminanceFromOklch(l: number, c: number, hDeg: number): number {
+  const [r, g, b] = oklchToLinearSrgb(l, c, hDeg);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function relativeLuminanceFromHex(hex: string): number {
+  const clean = hex.replace("#", "").trim();
+  if (clean.length !== 6) return 0;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+export function parseCssColorToLuminance(colour: string): number {
+  const trimmed = colour.trim();
+  if (trimmed.startsWith("#")) {
+    return relativeLuminanceFromHex(trimmed);
+  }
+  const oklchMatch = trimmed.match(
+    /^oklch\(\s*([0-9.]+%?)\s+([0-9.]+)\s+([0-9.]+)(?:deg)?\s*\)$/i
+  );
+  if (oklchMatch) {
+    const rawL = oklchMatch[1];
+    const l = rawL.endsWith("%") ? parseFloat(rawL) / 100 : parseFloat(rawL);
+    const c = parseFloat(oklchMatch[2]);
+    const h = parseFloat(oklchMatch[3]);
+    return relativeLuminanceFromOklch(l, c, h);
+  }
+  return 0;
+}
+
+export function computeWcagContrast(fgColour: string, bgColour: string): number {
+  const l1 = parseCssColorToLuminance(fgColour);
+  const l2 = parseCssColorToLuminance(bgColour);
+  const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  return Number(ratio.toFixed(2));
+}
+
+export interface LiveContrastPair {
+  id: string;
+  pair: string;
+  tokens: string;
+  criterion: string;
+  minRatio: number;
+  thresholdLabel: string;
+  lightFg: string;
+  lightBg: string;
+  darkFg: string;
+  darkBg: string;
+  lightRatio: number;
+  darkRatio: number;
+  lightPass: boolean;
+  darkPass: boolean;
+}
+
+export function computeLiveContrastPairs(seed: SeedConfig): LiveContrastPair[] {
+  const h = seed.hue;
+  const c = seed.chroma;
+  const nc = seed.neutralChroma;
+
+  // Live OKLCH semantic tokens mirroring globals.css & tokens.ts
+  const lightCanvas = `oklch(0.985 ${nc.toFixed(4)} ${h})`;
+  const lightRecessed = `oklch(0.996 ${(nc * 0.4).toFixed(4)} ${h})`;
+  const lightPrimary = `oklch(0.49 ${c.toFixed(3)} ${h})`;
+  const lightOnPrimary = "oklch(1.00 0 0)";
+  const lightTextPrimary = `oklch(0.16 ${(nc * 1.4).toFixed(4)} ${h})`;
+  const lightTextSecondary = `oklch(0.39 ${(nc * 1.1).toFixed(4)} ${h})`;
+  const lightTextMuted = `oklch(0.48 ${(nc * 0.8).toFixed(4)} ${h})`;
+  const lightBorderDefault = `oklch(0.55 ${(nc * 0.9).toFixed(4)} ${h})`;
+
+  const darkCanvas = `oklch(0.135 ${nc.toFixed(4)} ${h})`;
+  const darkRecessed = `oklch(0.110 ${nc.toFixed(4)} ${h})`;
+  const darkPrimary = `oklch(0.77 ${(c * 0.8).toFixed(3)} ${h})`;
+  const darkOnPrimary = `oklch(0.20 ${(c * 0.65).toFixed(3)} ${h})`;
+  const darkTextPrimary = `oklch(0.95 ${(nc * 0.5).toFixed(4)} ${h})`;
+  const darkTextSecondary = `oklch(0.76 ${(nc * 0.8).toFixed(4)} ${h})`;
+  const darkTextMuted = `oklch(0.66 ${(nc * 0.8).toFixed(4)} ${h})`;
+  const darkBorderDefault = `oklch(0.58 ${(nc * 0.9).toFixed(4)} ${h})`;
+
+  // Compiled semantic feedback colours from tokens/semantic.{light,dark}.json
+  const lightError = "#b91c1c";
+  const lightErrorBg = "#fef2f2";
+  const lightSuccess = "#15803d";
+  const lightWarning = "#a16207";
+
+  const darkError = "#fca5a5";
+  const darkErrorBg = "#450a0a";
+  const darkSuccess = "#4ade80";
+  const darkWarning = "#facc15";
+
+  const defs: Array<{
+    id: string;
+    pair: string;
+    tokens: string;
+    criterion: string;
+    minRatio: number;
+    lightFg: string;
+    lightBg: string;
+    darkFg: string;
+    darkBg: string;
+  }> = [
+    {
+      id: "body-canvas",
+      pair: "Primary Body Ink on Base Canvas",
+      tokens: "--sys-on-surface / --sys-surface-canvas",
+      criterion: "SC 1.4.3 (AA/AAA)",
+      minRatio: 4.5,
+      lightFg: lightTextPrimary,
+      lightBg: lightCanvas,
+      darkFg: darkTextPrimary,
+      darkBg: darkCanvas,
+    },
+    {
+      id: "secondary-canvas",
+      pair: "Secondary Label Ink on Base Canvas",
+      tokens: "--sys-on-surface-secondary / --sys-surface-canvas",
+      criterion: "SC 1.4.3 (AA/AAA)",
+      minRatio: 4.5,
+      lightFg: lightTextSecondary,
+      lightBg: lightCanvas,
+      darkFg: darkTextSecondary,
+      darkBg: darkCanvas,
+    },
+    {
+      id: "muted-canvas",
+      pair: "Muted Helper Ink on Base Canvas",
+      tokens: "--sys-on-surface-tertiary / --sys-surface-canvas",
+      criterion: "SC 1.4.3 (AA)",
+      minRatio: 4.5,
+      lightFg: lightTextMuted,
+      lightBg: lightCanvas,
+      darkFg: darkTextMuted,
+      darkBg: darkCanvas,
+    },
+    {
+      id: "body-recessed",
+      pair: "Primary Body Ink on Recessed Input Well",
+      tokens: "--sys-on-surface / --sys-surface-lowest",
+      criterion: "SC 1.4.3 (AAA)",
+      minRatio: 4.5,
+      lightFg: lightTextPrimary,
+      lightBg: lightRecessed,
+      darkFg: darkTextPrimary,
+      darkBg: darkRecessed,
+    },
+    {
+      id: "button-primary",
+      pair: "Button Label on Primary Action",
+      tokens: "--sys-on-primary / --sys-primary",
+      criterion: "SC 1.4.3 (AA)",
+      minRatio: 4.5,
+      lightFg: lightOnPrimary,
+      lightBg: lightPrimary,
+      darkFg: darkOnPrimary,
+      darkBg: darkPrimary,
+    },
+    {
+      id: "error-canvas",
+      pair: "Validation Error Ink on Base Canvas",
+      tokens: "--text-feedback-error / --sys-surface-canvas",
+      criterion: "SC 1.4.3 / 3.3.1",
+      minRatio: 4.5,
+      lightFg: lightError,
+      lightBg: lightCanvas,
+      darkFg: darkError,
+      darkBg: darkCanvas,
+    },
+    {
+      id: "error-banner",
+      pair: "Validation Error Ink on Subtle Banner",
+      tokens: "--text-feedback-error / --bg-feedback-error-subtle",
+      criterion: "SC 1.4.3 / 3.3.1",
+      minRatio: 4.5,
+      lightFg: lightError,
+      lightBg: lightErrorBg,
+      darkFg: darkError,
+      darkBg: darkErrorBg,
+    },
+    {
+      id: "success-canvas",
+      pair: "Success Status Ink on Base Canvas",
+      tokens: "--text-feedback-success / --sys-surface-canvas",
+      criterion: "SC 1.4.3 (AA)",
+      minRatio: 4.5,
+      lightFg: lightSuccess,
+      lightBg: lightCanvas,
+      darkFg: darkSuccess,
+      darkBg: darkCanvas,
+    },
+    {
+      id: "warning-canvas",
+      pair: "Warning Status Ink on Base Canvas",
+      tokens: "--text-feedback-warning / --sys-surface-canvas",
+      criterion: "SC 1.4.3 (AA)",
+      minRatio: 4.5,
+      lightFg: lightWarning,
+      lightBg: lightCanvas,
+      darkFg: darkWarning,
+      darkBg: darkCanvas,
+    },
+    {
+      id: "focus-canvas",
+      pair: "Focus-Visible Ring on Base Canvas",
+      tokens: "--border-focus-ring / --sys-surface-canvas",
+      criterion: "SC 2.4.11 Focus",
+      minRatio: 3.0,
+      lightFg: lightPrimary,
+      lightBg: lightCanvas,
+      darkFg: darkPrimary,
+      darkBg: darkCanvas,
+    },
+    {
+      id: "border-recessed",
+      pair: "Control Border on Recessed Well",
+      tokens: "--border-default / --sys-surface-lowest",
+      criterion: "SC 1.4.11 UI",
+      minRatio: 3.0,
+      lightFg: lightBorderDefault,
+      lightBg: lightRecessed,
+      darkFg: darkBorderDefault,
+      darkBg: darkRecessed,
+    },
+  ];
+
+  return defs.map((d) => {
+    const lightRatio = computeWcagContrast(d.lightFg, d.lightBg);
+    const darkRatio = computeWcagContrast(d.darkFg, d.darkBg);
+    return {
+      ...d,
+      thresholdLabel: `>= ${d.minRatio.toFixed(1)}:1`,
+      lightRatio,
+      darkRatio,
+      lightPass: lightRatio >= d.minRatio,
+      darkPass: darkRatio >= d.minRatio,
+    };
+  });
+}
+
+export interface ContrastSwatchOption {
+  id: string;
+  label: string;
+  token: string;
+  colour: string;
+}
+
+export function getContrastSandboxSwatches(
+  seed: SeedConfig,
+  theme: "dark" | "light"
+): ContrastSwatchOption[] {
+  const h = seed.hue;
+  const c = seed.chroma;
+  const nc = seed.neutralChroma;
+
+  if (theme === "dark") {
+    return [
+      { id: "canvas", label: "Canvas (Z-0)", token: "--sys-surface-canvas", colour: `oklch(0.135 ${nc.toFixed(4)} ${h})` },
+      { id: "card", label: "Card Surface (Z-1)", token: "--sys-surface-low", colour: `oklch(0.165 ${nc.toFixed(4)} ${h})` },
+      { id: "container", label: "Container Surface", token: "--sys-surface-container", colour: `oklch(0.190 ${nc.toFixed(4)} ${h})` },
+      { id: "text-primary", label: "Primary Text", token: "--sys-on-surface", colour: `oklch(0.95 ${(nc * 0.5).toFixed(4)} ${h})` },
+      { id: "text-secondary", label: "Secondary Text", token: "--sys-on-surface-secondary", colour: `oklch(0.76 ${(nc * 0.8).toFixed(4)} ${h})` },
+      { id: "primary", label: "Primary Action", token: "--sys-primary", colour: `oklch(0.77 ${(c * 0.8).toFixed(3)} ${h})` },
+      { id: "on-primary", label: "On Primary Ink", token: "--sys-on-primary", colour: `oklch(0.20 ${(c * 0.65).toFixed(3)} ${h})` },
+      { id: "error", label: "Error Ink", token: "--text-feedback-error", colour: "#fca5a5" },
+      { id: "success", label: "Success Ink", token: "--text-feedback-success", colour: "#4ade80" },
+    ];
+  }
+
+  return [
+    { id: "canvas", label: "Canvas (Z-0)", token: "--sys-surface-canvas", colour: `oklch(0.985 ${nc.toFixed(4)} ${h})` },
+    { id: "card", label: "Card Surface (Z-1)", token: "--sys-surface-low", colour: `oklch(0.972 ${nc.toFixed(4)} ${h})` },
+    { id: "container", label: "Container Surface", token: "--sys-surface-container", colour: `oklch(0.958 ${nc.toFixed(4)} ${h})` },
+    { id: "text-primary", label: "Primary Text", token: "--sys-on-surface", colour: `oklch(0.16 ${(nc * 1.4).toFixed(4)} ${h})` },
+    { id: "text-secondary", label: "Secondary Text", token: "--sys-on-surface-secondary", colour: `oklch(0.39 ${(nc * 1.1).toFixed(4)} ${h})` },
+    { id: "primary", label: "Primary Action", token: "--sys-primary", colour: `oklch(0.49 ${c.toFixed(3)} ${h})` },
+    { id: "on-primary", label: "On Primary Ink", token: "--sys-on-primary", colour: "oklch(1.00 0 0)" },
+    { id: "error", label: "Error Ink", token: "--text-feedback-error", colour: "#b91c1c" },
+    { id: "success", label: "Success Ink", token: "--text-feedback-success", colour: "#15803d" },
+  ];
+}
+
 export function generateTailwindV4Export(seed: SeedConfig): string {
   return `@import "tailwindcss";
 
 /* ==========================================================================
-   Generated by Antigravity Design System Workbench
+   Generated by RB Design System Workbench
    Preset: ${seed.name} | Seed Hue: ${seed.hue}° | Chroma: ${seed.chroma}
    ========================================================================== */
 
 @theme {
-  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Newsreader", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
@@ -189,7 +501,7 @@ export function generateW3CTokensJSON(seed: SeedConfig): string {
     {
       $schema: "https://tr.designtokens.org/format/",
       meta: {
-        system: "Antigravity Perceptual & Spatial Design System",
+        system: "RB Design System",
         preset: seed.name,
         colorSpace: "oklch",
       },
@@ -257,9 +569,8 @@ colors:
 - **Z-Level 2 (Floating Control Layer)**: Optical Liquid Glass (\`backdrop-filter: blur(24px) saturate(190%)\`) reserved strictly for navigation docks, command palettes, and transient interactive thumbs.
 
 ## 4. Typography Stack
-- **Interface & Body**: \`Manrope\` (400–800, semi-condensed precision with native tabular figures)
-- **Editorial Display**: \`Newsreader\` (Variable optical sizing \`opsz\` 6..72, crisp modern digital serifs & italics)
-- **Tokens & Code**: \`IBM Plex Mono\` (400–600, Swiss monospace geometry with clear 0/O & 1/l distinction)
+- **Interface & Display**: \`Geist Sans\` (Variable 400–700, neo-grotesque clarity with native tabular figures)
+- **Tokens & Code**: \`Geist Mono\` (Variable 400–600, matching x-height with crisp 0/O & 1/l distinction)
 
 ## 5. Concentric Geometry
 All nested containers obey $R_{\\text{outer}} = R_{\\text{inner}} + P$ with a global radius multiplier of \`${seed.radiusScale}x\`.

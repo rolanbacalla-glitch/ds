@@ -75,24 +75,19 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
     <section id="surfaces" className="scroll-mt-24 space-y-10">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[var(--sys-outline-variant)]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-[var(--sys-primary)]">
-            <span>Depth & Materials</span>
-            <span className="text-[var(--sys-on-surface-quaternary)]">•</span>
-            <span>Layered Surface Guide</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--sys-on-surface)]">
-            Clean Content Cards vs.{" "}
-            <span className="font-serif italic font-normal text-[var(--sys-primary)]">
-              Frosted Glass Overlays
-            </span>
+        <div className="space-y-1.5">
+          <p className="text-xs font-mono uppercase tracking-wider text-[var(--sys-primary)]">
+            Foundations / Surfaces &amp; Glass
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
+            Tonal Surfaces &amp; Frosted Glass
           </h2>
-          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-3xl leading-relaxed">
+          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-2xl leading-relaxed">
             To keep interfaces fast and easy to read,{" "}
-            <strong className="text-[var(--sys-on-surface)] font-semibold">
+            <strong className="text-[var(--sys-on-surface)] font-medium">
               everyday content sits on solid, distraction-free cards
             </strong>
-            , while translucent frosted glass is saved exclusively for floating navigation bars,
+            , whilst translucent frosted glass is reserved exclusively for floating navigation bars,
             modals, and quick toolbars.
           </p>
         </div>
@@ -167,7 +162,7 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
       </div>
 
       {/* Part 2: Interactive Frosted Glass Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div id="glass-preview" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Interactive Lensing Viewport */}
         <div className="lg:col-span-8 tonal-card p-6 flex flex-col justify-between space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -248,7 +243,7 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
 
             {stageBackdrop === "editorial" && (
               <div className="absolute inset-0 bg-[var(--sys-surface-lowest)] p-8 overflow-hidden space-y-4">
-                <div className="font-serif italic text-3xl text-[var(--sys-on-surface)]">
+                <div className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
                   “Translucent surfaces separate floating controls from the content underneath.”
                 </div>
                 <p className="text-sm text-[var(--sys-on-surface-secondary)] leading-relaxed">

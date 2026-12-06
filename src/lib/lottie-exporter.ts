@@ -1000,7 +1000,7 @@ function getRelativeMatrix(
   invSvgCtm: DOMMatrix | null,
   el: SVGGraphicsElement
 ): [number, number, number, number, number, number] {
-  if (invSvgCtm) {
+  if (invSvgCtm && typeof el.getScreenCTM === "function") {
     const elCtm = el.getScreenCTM();
     if (elCtm) {
       const rel = invSvgCtm.multiply(elCtm);
@@ -1106,7 +1106,7 @@ export function compileSvgToLottie(
       sampledByEl.set(el, []);
     }
 
-    const svgCtm = cloneSvg.getScreenCTM();
+    const svgCtm = typeof cloneSvg.getScreenCTM === "function" ? cloneSvg.getScreenCTM() : null;
     const invSvgCtm = svgCtm ? svgCtm.inverse() : null;
 
     const sampleFramesList: number[] = [];

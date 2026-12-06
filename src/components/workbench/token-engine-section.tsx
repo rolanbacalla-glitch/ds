@@ -58,7 +58,9 @@ export const TokenEngineSection: React.FC<TokenEngineSectionProps> = ({
       if (user?.emailVerified) {
         void logAuditEvent("blocked_export_attempt", `Token copy: ${key}`);
       }
-      openAuthModal("Copying raw colour tokens is restricted on this portfolio showcase.");
+      openAuthModal(
+        "Raw colour token copying unlocks for approved reviewers. Sign in or submit a brief access request to continue."
+      );
       return;
     }
     navigator.clipboard.writeText(val);
@@ -138,22 +140,17 @@ export const TokenEngineSection: React.FC<TokenEngineSectionProps> = ({
     <section id="tokens" className="scroll-mt-24 space-y-10">
       {/* Section Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[var(--sys-outline-variant)]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-[var(--sys-primary)]">
-            <span>Colours & Themes</span>
-            <span className="text-[var(--sys-on-surface-quaternary)]">•</span>
-            <span>Auto-Balanced Contrast</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--sys-on-surface)]">
-            Adaptive Colour Palettes{" "}
-            <span className="font-serif italic font-normal text-[var(--sys-primary)]">
-              That Stay Readable
-            </span>
+        <div className="space-y-1.5">
+          <p className="text-xs font-mono uppercase tracking-wider text-[var(--sys-primary)]">
+            Foundations / Colours &amp; Tokens
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
+            Colours &amp; Adaptive Tokens
           </h2>
-          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-3xl leading-relaxed">
+          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-2xl leading-relaxed">
             Pick any brand colour and the system automatically generates a full 13-step light and
-            dark palette with consistent human brightness—so text and buttons stay effortless to
-            read across every theme.
+            dark OKLCH palette with consistent perceptual brightness—so text and controls stay
+            effortless to read across every theme.
           </p>
         </div>
 
@@ -186,7 +183,7 @@ export const TokenEngineSection: React.FC<TokenEngineSectionProps> = ({
       {/* Stacked Full-Width Rows: Brand Theme Customiser above Token Pipeline */}
       <div className="space-y-6">
         {/* Row 1: Customise Your Brand Theme */}
-        <div className="tonal-card p-6 space-y-6">
+        <div id="brand-theme" className="scroll-mt-24 tonal-card p-6 space-y-6">
           <div className="flex items-center justify-between gap-4 border-b border-[var(--sys-outline-variant)] pb-4">
             <div className="flex items-center gap-2.5">
               <Sliders size={18} className="text-[var(--sys-primary)] shrink-0" />
@@ -398,7 +395,7 @@ export const TokenEngineSection: React.FC<TokenEngineSectionProps> = ({
         </div>
 
         {/* Row 2: How Colours Connect to Components */}
-        <div className="tonal-card p-6 flex flex-col justify-between space-y-6">
+        <div id="token-mapping" className="scroll-mt-24 tonal-card p-6 flex flex-col justify-between space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--sys-outline-variant)] pb-4">
             <div>
               <h3 className="text-sm font-semibold text-[var(--sys-on-surface)]">
@@ -525,7 +522,7 @@ export const TokenEngineSection: React.FC<TokenEngineSectionProps> = ({
       </div>
 
       {/* 13-Step Tonal Palette Matrix */}
-      <div className="tonal-card p-6 space-y-6">
+      <div id="tonal-scales" className="scroll-mt-24 tonal-card p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-[var(--sys-on-surface)] flex items-center gap-2">

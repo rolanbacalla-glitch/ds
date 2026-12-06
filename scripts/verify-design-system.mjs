@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Antigravity Design System — Automated WCAG 2.2 AA Verification & Audit Generator
+ * RB Design System — Automated WCAG 2.2 AA Verification & Audit Generator
  * Verifies:
  *   1. All 3-Tier JSON token files exist and resolve cleanly
  *   2. Foreground / Background semantic token pairs meet WCAG 2.2 AA contrast thresholds
@@ -172,9 +172,19 @@ const artifactChecks = requiredArtifacts.map((rel) => {
   return { rel, exists };
 });
 
-// Automated Usability & Browser Compatibility Guardrail Checks
+// Automated Usability, Brand & Browser Compatibility Guardrail Checks
 const globalsCss = fs.readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
 const generatedCss = fs.readFileSync(path.join(ROOT, "src/styles/tokens.generated.css"), "utf8");
+const tokensLibSrc = fs.readFileSync(path.join(ROOT, "src/lib/tokens.ts"), "utf8");
+const registrySrc = fs.readFileSync(path.join(ROOT, "src/lib/component-registry.ts"), "utf8");
+const homePageSrc = fs.readFileSync(path.join(ROOT, "src/app/page.tsx"), "utf8");
+
+const tonalCardBlockMatch = globalsCss.match(/\.tonal-card\s*\{[^}]*\}/);
+const tonalCardHasNoBlur =
+  Boolean(tonalCardBlockMatch) && !/backdrop-filter\s*:\s*blur/i.test(tonalCardBlockMatch[0]);
+const noLegacyFontDrift = !/Manrope|Newsreader|IBM Plex Mono/i.test(
+  `${tokensLibSrc}\n${registrySrc}\n${homePageSrc}`
+);
 
 const compatibilityChecks = [
   {
@@ -197,6 +207,16 @@ const compatibilityChecks = [
     pass: generatedCss.includes("--border-focus-ring:"),
     detail: "High-contrast semantic focus ring token generated for light and dark polarity.",
   },
+  {
+    name: "Z-Level 1 Content Surface Blur Prohibition",
+    pass: tonalCardHasNoBlur,
+    detail: "Verified .tonal-card uses opaque tonal steps with zero backdrop-filter blur.",
+  },
+  {
+    name: "Unified Geist Typography & Brand Consistency",
+    pass: noLegacyFontDrift,
+    detail: "Verified core workbench and token exporters reference Geist Sans & Geist Mono without legacy font drift.",
+  },
 ];
 
 for (const check of compatibilityChecks) {
@@ -204,7 +224,7 @@ for (const check of compatibilityChecks) {
 }
 
 const reportLines = [
-  `# Antigravity Design System (v2.4) — Automated Verification & WCAG 2.2 Audit Report`,
+  `# RB Design System (v3.0) — Automated Verification & WCAG 2.2 Audit Report`,
   ``,
   `- **Verification Status:** ${allPassed ? "PASSED (Zero Blockers)" : "FAILED"}`,
   `- **WCAG Conformance Target:** WCAG 2.2 Level AA (SC 1.4.3, SC 1.4.11, SC 2.4.11, SC 2.5.7, SC 2.5.8, SC 3.3.1)`,

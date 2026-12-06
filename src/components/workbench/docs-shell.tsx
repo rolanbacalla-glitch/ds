@@ -20,6 +20,8 @@ import {
   Code,
   ArrowRight,
   ArrowLeft,
+  ArrowUpRight,
+  Briefcase,
   List,
   X,
   ShieldCheck,
@@ -124,6 +126,41 @@ const COMPONENT_SPECS: Array<{
   { slug: "button", label: "M3 Shape-Morphing Action Button" },
 ];
 
+const SECTION_TOC_MAP: Partial<
+  Record<DocSectionId, Array<{ id: string; label: string }>>
+> = {
+  colours: [
+    { id: "tokens", label: "Overview & Presets" },
+    { id: "brand-theme", label: "Customise Brand Theme" },
+    { id: "token-mapping", label: "Token Pipeline" },
+    { id: "tonal-scales", label: "OKLCH Tonal Scales" },
+  ],
+  surfaces: [
+    { id: "surfaces", label: "Tonal Surface Steps" },
+    { id: "glass-preview", label: "Frosted Glass Stage" },
+    { id: "motion", label: "Motion & Concentric Radii" },
+  ],
+  components: [
+    { id: "comp-buttons", label: "Buttons & Controls" },
+    { id: "comp-inputs", label: "Inputs & Callouts" },
+    { id: "comp-table", label: "Data Table" },
+    { id: "comp-specs", label: "Component Guides" },
+  ],
+  accessibility: [
+    { id: "usability", label: "Overview & Live Scan" },
+    { id: "usability-summary", label: "Compliance Summary" },
+    { id: "usability-tabs", label: "Checks, Rules & Matrix" },
+    { id: "usability-contrast", label: "Live Contrast & Sandbox" },
+  ],
+  export: [
+    { id: "export", label: "Overview & Access" },
+    { id: "export-compiler", label: "Token Bundle Compiler" },
+    { id: "export-quickstart", label: "Developer Quick-Start" },
+    { id: "export-changelog", label: "Release Changelog" },
+    { id: "export-support", label: "Support & Shortcuts" },
+  ],
+};
+
 interface DocsShellProps {
   activeSection: DocSectionId;
   onSelectSection: (id: DocSectionId) => void;
@@ -225,6 +262,15 @@ export const DocsShell: React.FC<DocsShellProps> = ({
   const filteredPresets = SEED_PRESETS.filter((p) =>
     p.name.toLowerCase().includes(query.toLowerCase())
   );
+
+  const tocItems = SECTION_TOC_MAP[activeSection] ?? [];
+
+  const handleJumpToAnchor = (anchorId: string) => {
+    const el = document.getElementById(anchorId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const handleNavClick = (id: DocSectionId) => {
     onSelectSection(id);
@@ -439,11 +485,28 @@ export const DocsShell: React.FC<DocsShellProps> = ({
                 })}
               </div>
             ))}
+
+            {/* Portfolio Case Studies Link */}
+            <div className="pt-4 border-t border-[var(--sys-outline-variant)] space-y-1">
+              <div className="px-2.5 pb-1 text-[11px] font-medium text-[var(--sys-on-surface-tertiary)]">
+                Showcase
+              </div>
+              <Link
+                href="/portfolio"
+                className="w-full px-2.5 py-1.5 rounded-md text-[13px] flex items-center justify-between gap-2 text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)] hover:bg-[var(--sys-surface-low)]/60 border border-transparent transition-colors"
+              >
+                <span className="flex items-center gap-2.5 truncate">
+                  <Briefcase size={15} className="text-[var(--sys-on-surface-tertiary)] shrink-0" />
+                  <span className="truncate">Case Studies</span>
+                </span>
+                <ArrowUpRight size={13} className="text-[var(--sys-on-surface-tertiary)] shrink-0" />
+              </Link>
+            </div>
           </div>
         </aside>
 
         {/* Focused Document Content Column */}
-        <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-12 py-8 sm:py-10">
+        <main className="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-8 sm:py-10">
           <div className="max-w-5xl mx-auto">
             {children}
 
@@ -485,6 +548,32 @@ export const DocsShell: React.FC<DocsShellProps> = ({
             </footer>
           </div>
         </main>
+
+        {/* Right-Hand "On This Page" Jump Rail (Wide Screens) */}
+        {tocItems.length > 0 && (
+          <aside
+            aria-label="On this page"
+            className="hidden xl:block w-52 shrink-0 border-l border-[var(--sys-outline-variant)]/60"
+          >
+            <div className="sticky top-14 px-4 py-8 space-y-2.5">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--sys-on-surface-tertiary)] px-2">
+                On this page
+              </div>
+              <nav aria-label="Page sections" className="space-y-0.5">
+                {tocItems.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onClick={() => handleJumpToAnchor(entry.id)}
+                    className="w-full text-left px-2 py-1.5 rounded-md text-xs text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)] hover:bg-[var(--sys-surface-low)]/70 transition-colors cursor-pointer truncate"
+                  >
+                    {entry.label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </aside>
+        )}
       </div>
 
       {/* Mobile Navigation Drawer */}
@@ -540,6 +629,23 @@ export const DocsShell: React.FC<DocsShellProps> = ({
                 })}
               </div>
             ))}
+
+            <div className="pt-4 border-t border-[var(--sys-outline-variant)] space-y-1">
+              <div className="px-2 pb-1 text-[11px] font-medium text-[var(--sys-on-surface-tertiary)]">
+                Showcase
+              </div>
+              <Link
+                href="/portfolio"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full px-2.5 py-2 rounded-md text-sm flex items-center justify-between gap-2 text-[var(--sys-on-surface-secondary)] hover:bg-[var(--sys-surface-low)]/60"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Briefcase size={16} className="text-[var(--sys-on-surface-tertiary)]" />
+                  <span>Case Studies</span>
+                </span>
+                <ArrowUpRight size={14} className="text-[var(--sys-on-surface-tertiary)]" />
+              </Link>
+            </div>
           </div>
         </div>
       )}
@@ -646,6 +752,36 @@ export const DocsShell: React.FC<DocsShellProps> = ({
                       </span>
                     </button>
                   ))}
+                </div>
+              )}
+
+              {(!query.trim() ||
+                "portfolio case studies showcase".includes(query.trim().toLowerCase())) && (
+                <div>
+                  <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--sys-on-surface-tertiary)]">
+                    Showcase
+                  </div>
+                  <Link
+                    href="/portfolio"
+                    onClick={() => {
+                      setCommandOpen(false);
+                      setQuery("");
+                    }}
+                    className="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[var(--sys-surface-low)] flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Briefcase size={15} className="text-[var(--sys-primary)] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-[var(--sys-on-surface)]">
+                          Case Studies &amp; Portfolio
+                        </div>
+                        <div className="text-[11px] text-[var(--sys-on-surface-tertiary)] truncate">
+                          Explore flagship product work and visual craft archive
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowUpRight size={13} className="text-[var(--sys-on-surface-tertiary)] shrink-0" />
+                  </Link>
                 </div>
               )}
             </div>

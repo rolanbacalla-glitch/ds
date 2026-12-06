@@ -11,14 +11,14 @@ export interface CommunityPreset {
 }
 
 /**
- * Antigravity v3.0 Community Preset Gallery
+ * RB Design System Community Preset Gallery
  * Curated OKLCH perceptual theme seeds with locked lightness curves (WCAG 2.2 AAA safe).
  */
 export const COMMUNITY_PRESETS: readonly CommunityPreset[] = [
   {
-    id: "antigravity-cobalt",
-    name: "Antigravity Cobalt",
-    author: "Antigravity Core",
+    id: "rb-cobalt",
+    name: "Cobalt Obsidian",
+    author: "RB Core",
     description: "Signature precision cobalt with ultra-clean neutral slate tinting.",
     hue: 258,
     chroma: 0.16,
@@ -41,7 +41,7 @@ export const COMMUNITY_PRESETS: readonly CommunityPreset[] = [
     id: "terracotta-press",
     name: "Terracotta Press",
     author: "Community",
-    description: "High-craft editorial terracotta designed for Newsreader display headlines.",
+    description: "High-craft warm terracotta engineered for high-contrast Geist display headlines.",
     hue: 34,
     chroma: 0.15,
     neutralTint: 0.014,

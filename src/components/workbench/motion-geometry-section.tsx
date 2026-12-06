@@ -37,21 +37,16 @@ export const MotionGeometrySection: React.FC = () => {
   return (
     <section id="motion" className="scroll-mt-24 space-y-10">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[var(--sys-outline-variant)]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-[var(--sys-primary)]">
-            <span>Motion & Shape</span>
-            <span className="text-[var(--sys-on-surface-quaternary)]">•</span>
-            <span>Animation & Corner Guide</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--sys-on-surface)]">
-            Natural Motion &{" "}
-            <span className="font-serif italic font-normal text-[var(--sys-primary)]">
-              Harmonious Corners
-            </span>
+        <div className="space-y-1.5">
+          <p className="text-xs font-mono uppercase tracking-wider text-[var(--sys-primary)]">
+            Foundations / Motion &amp; Geometry
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
+            Motion &amp; Concentric Geometry
           </h2>
-          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-3xl leading-relaxed">
-            Interactive elements move with natural spring physics while nested cards automatically
-            match their corner roundness to the spacing around them.
+          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-2xl leading-relaxed">
+            Interactive elements move with tactile spring physics whilst nested cards automatically
+            match their corner radii to the spacing around them.
           </p>
         </div>
 

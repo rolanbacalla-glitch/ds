@@ -52,7 +52,7 @@ export const IconPlayground: React.FC = () => {
   const [copiedType, setCopiedType] = useState<string | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
-  const { user, isPrimaryAdmin, openAuthModal, openAdminConsole, logAuditEvent } = useAuth();
+  const { user, isAdmin, canCopySnippets, openAuthModal, openAdminConsole, logAuditEvent } = useAuth();
 
   const CATEGORIES = [
     { id: "all", label: "All" },
@@ -224,13 +224,13 @@ export const IconPlayground: React.FC = () => {
   }, [searchQuery, selectedCategory, ALL_ICONS]);
 
   const handleCopy = (type: string, content: string, label?: string) => {
-    if (!isPrimaryAdmin) {
+    if (!canCopySnippets) {
       if (user?.emailVerified) {
         void logAuditEvent("blocked_export_attempt", `Icon (${type}): ${selectedIcon.name}`);
       }
-      showToast("Exports are locked — available only inside the Admin Console under rolan.bacalla@gmail.com.");
+      showToast("Request export approval to copy icon JSX and SVG code.");
       openAuthModal(
-        "Icon code exports are temporarily locked and restricted to rolan.bacalla@gmail.com."
+        "Icon code snippets are available to approved reviewers and admins. Sign in or submit an access request to unlock."
       );
       return;
     }
@@ -285,24 +285,23 @@ export const IconPlayground: React.FC = () => {
     <section id="icons" className="scroll-mt-24 space-y-10">
       {/* Section Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[var(--sys-outline-variant)]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-[var(--sys-primary)]">
-            <span>06 // ICONS & SYMBOLS</span>
-            <span className="text-[var(--sys-on-surface-quaternary)]">•</span>
-            <span>GOOGLE MATERIAL DESIGN + PHOSPHOR</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--sys-on-surface)]">
-            Icon Library &{" "}
-            <span className="font-serif italic font-normal text-[var(--sys-primary)]">
-              Live Customiser
-            </span>
+        <div className="space-y-1.5">
+          <p className="text-xs font-mono uppercase tracking-wider text-[var(--sys-primary)]">
+            Library / Icons
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
+            Icon Library &amp; Customiser
           </h2>
-          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-3xl leading-relaxed">
-            Connected to the official{" "}
-            <strong className="text-[var(--sys-on-surface)]">Google Material Design Icons</strong>{" "}
-            database (2,120+ symbols) and Phosphor Icons (1,040+ SF Symbols style). Search by name,
-            keyword, or action (e.g. <code className="font-mono">volume</code>,{" "}
-            <code className="font-mono">settings</code>, <code className="font-mono">lock</code>).
+          <p className="text-sm text-[var(--sys-on-surface-secondary)] max-w-2xl leading-relaxed">
+            Connected to{" "}
+            <strong className="font-medium text-[var(--sys-on-surface)]">
+              Google Material Symbols
+            </strong>{" "}
+            (2,120+ symbols),{" "}
+            <strong className="font-medium text-[var(--sys-on-surface)]">Phosphor Icons</strong>{" "}
+            (1,040+ glyphs), and custom media icons. Search by name, keyword, or action (e.g.{" "}
+            <code className="font-mono">volume</code>, <code className="font-mono">settings</code>,{" "}
+            <code className="font-mono">lock</code>).
           </p>
         </div>
       </div>
@@ -470,9 +469,9 @@ export const IconPlayground: React.FC = () => {
             />
           </div>
 
-          {/* Export Buttons (Locked to Admin) */}
+          {/* Export Buttons (Approved Reviewers & Admins) */}
           <div className="space-y-2 pt-2 border-t border-[var(--sys-outline-variant)]">
-            {isPrimaryAdmin ? (
+            {canCopySnippets ? (
               <>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -510,14 +509,16 @@ export const IconPlayground: React.FC = () => {
                     )}
                   </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={openAdminConsole}
-                  className="w-full min-h-[34px] px-3 py-1.5 rounded-lg bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline-variant)] text-[11px] font-mono text-[var(--sys-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Icons.ShieldCheck size={13} weight="fill" />
-                  <span>Admin Export Privileges Active</span>
-                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={openAdminConsole}
+                    className="w-full min-h-[34px] px-3 py-1.5 rounded-lg bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline-variant)] text-[11px] font-mono text-[var(--sys-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Icons.ShieldCheck size={13} weight="fill" />
+                    <span>Admin Export Privileges Active</span>
+                  </button>
+                )}
               </>
             ) : (
               <button
@@ -526,7 +527,9 @@ export const IconPlayground: React.FC = () => {
                 className="w-full min-h-[40px] py-2 px-3 rounded-xl bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] border border-[var(--sys-outline)] flex items-center justify-center gap-1.5 text-xs font-mono font-semibold text-[var(--sys-on-surface-secondary)] transition-colors cursor-pointer"
               >
                 <Icons.LockSimple size={14} weight="bold" className="text-[var(--sys-primary)]" />
-                <span>Exports Locked (Admin Only)</span>
+                <span>
+                  {user?.emailVerified ? "Request Access to Copy Code" : "Sign In / Request Access"}
+                </span>
               </button>
             )}
           </div>
