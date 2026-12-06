@@ -183,7 +183,7 @@ export const TokenEngineSection: React.FC<TokenEngineSectionProps> = ({
       {/* Stacked Full-Width Rows: Brand Theme Customiser above Token Pipeline */}
       <div className="space-y-6">
         {/* Row 1: Customise Your Brand Theme */}
-        <div id="brand-theme" className="scroll-mt-24 tonal-card p-6 space-y-6">
+        <div id="brand-theme" className="scroll-mt-24 tonal-card p-4 sm:p-6 space-y-6">
           <div className="flex items-center justify-between gap-4 border-b border-[var(--sys-outline-variant)] pb-4">
             <div className="flex items-center gap-2.5">
               <Sliders size={18} className="text-[var(--sys-primary)] shrink-0" />
@@ -395,7 +395,7 @@ export const TokenEngineSection: React.FC<TokenEngineSectionProps> = ({
         </div>
 
         {/* Row 2: How Colours Connect to Components */}
-        <div id="token-mapping" className="scroll-mt-24 tonal-card p-6 flex flex-col justify-between space-y-6">
+        <div id="token-mapping" className="scroll-mt-24 tonal-card p-4 sm:p-6 flex flex-col justify-between space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--sys-outline-variant)] pb-4">
             <div>
               <h3 className="text-sm font-semibold text-[var(--sys-on-surface)]">
@@ -522,23 +522,25 @@ export const TokenEngineSection: React.FC<TokenEngineSectionProps> = ({
       </div>
 
       {/* 13-Step Tonal Palette Matrix */}
-      <div id="tonal-scales" className="scroll-mt-24 tonal-card p-6 space-y-6">
+      <div id="tonal-scales" className="scroll-mt-24 tonal-card p-4 sm:p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-semibold text-[var(--sys-on-surface)] flex items-center gap-2">
-              <Swatches size={18} className="text-[var(--sys-primary)]" />
-              {canCopySnippets
-                ? "Full Colour Shades (Click Any Swatch to Copy)"
-                : "Full Colour Shades (Portfolio Preview — Copy Protected)"}
+              <Swatches size={18} className="text-[var(--sys-primary)] shrink-0" />
+              <span>
+                {canCopySnippets
+                  ? "Full Colour Shades (Click Any Swatch to Copy)"
+                  : "Full Colour Shades (Portfolio Preview — Copy Protected)"}
+              </span>
             </h3>
             <p className="text-xs text-[var(--sys-on-surface-tertiary)] mt-0.5">
               Every column shares the same perceived brightness, making it easy to swap colours without breaking text readability.
             </p>
           </div>
           {copiedToken && (
-            <div className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-xs flex items-center gap-1.5">
-              <Check size={13} weight="bold" />
-              Copied: {copiedToken}
+            <div className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-xs inline-flex items-center gap-1.5 self-start sm:self-auto break-all max-w-full">
+              <Check size={13} weight="bold" className="shrink-0" />
+              <span>Copied: {copiedToken}</span>
             </div>
           )}
         </div>

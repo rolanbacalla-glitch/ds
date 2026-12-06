@@ -282,7 +282,7 @@ export const AdminConsoleModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+      className="fixed inset-0 z-[95] flex items-center justify-center p-2.5 sm:p-4 bg-black/65 backdrop-blur-xs"
       onClick={closeAdminConsole}
     >
       <div
@@ -294,39 +294,40 @@ export const AdminConsoleModal: React.FC = () => {
           backdropFilter: "blur(40px) saturate(190%)",
           WebkitBackdropFilter: "blur(40px) saturate(190%)",
         }}
-        className="liquid-glass-regular w-full max-w-4xl max-h-[88vh] rounded-3xl overflow-hidden shadow-2xl border border-[var(--sys-outline)] flex flex-col"
+        className="liquid-glass-regular w-full max-w-4xl max-h-[92vh] sm:max-h-[88vh] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-[var(--sys-outline)] flex flex-col"
       >
         {/* Top Bar */}
-        <div className="px-6 py-5 border-b border-[var(--sys-outline-variant)] flex items-center justify-between gap-4 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[var(--sys-primary)] text-[var(--sys-on-primary)] flex items-center justify-center shadow-sm">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[var(--sys-outline-variant)] flex items-center justify-between gap-2.5 sm:gap-4 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[var(--sys-primary)] text-[var(--sys-on-primary)] flex items-center justify-center shadow-sm shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2 text-xs text-[var(--sys-primary)] font-semibold">
-                <span>Portfolio Administrator Console</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono">{user?.email}</span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--sys-primary)] font-semibold">
+                <span className="truncate">Portfolio Administrator Console</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <span className="hidden sm:inline font-mono truncate">{user?.email}</span>
               </div>
               <h2
                 id={titleId}
-                className="text-lg font-bold tracking-tight text-[var(--sys-on-surface)]"
+                className="text-base sm:text-lg font-bold tracking-tight text-[var(--sys-on-surface)] truncate"
               >
                 Export Protection, Approvals &amp; Governance
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
+              aria-label="Sign out"
               onClick={() => {
                 void signOutUser();
               }}
-              className="min-h-[36px] px-3 rounded-xl inline-flex items-center gap-1.5 bg-[var(--sys-surface-high)]/70 hover:bg-[var(--sys-surface-highest)] text-xs font-medium text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)] border border-[var(--sys-outline-variant)] transition-colors cursor-pointer"
+              className="min-h-[36px] px-2.5 sm:px-3 rounded-xl inline-flex items-center gap-1.5 bg-[var(--sys-surface-high)]/70 hover:bg-[var(--sys-surface-highest)] text-xs font-medium text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)] border border-[var(--sys-outline-variant)] transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Sign out</span>
+              <span className="hidden sm:inline">Sign out</span>
             </button>
             <button
               type="button"
@@ -340,56 +341,58 @@ export const AdminConsoleModal: React.FC = () => {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-6 py-3 bg-[var(--sys-surface-container)]/70 border-b border-[var(--sys-outline-variant)] flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <SlidingTabList
-            activeKey={activeTab}
-            ariaLabel="Admin Console Sections"
-            className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)]/80 border border-[var(--sys-outline-variant)]"
-            indicatorClassName="rounded-lg bg-[var(--sys-primary)] shadow-xs"
-          >
-            {(
-              [
-                { id: "protection", label: "Protection Rules", icon: Sliders },
-                ...(isPrimaryAdmin
-                  ? [{ id: "exports" as const, label: "Exports & Downloads", icon: Download }]
-                  : []),
-                {
-                  id: "requests",
-                  label: pendingCount > 0 ? `Access Requests (${pendingCount})` : "Access Requests",
-                  icon: Inbox,
-                },
-                { id: "users", label: `Users & Allowlist (${approvals.length})`, icon: Users },
-                { id: "audit", label: "Activity Log", icon: Activity },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={cn(
-                    "relative z-10 min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-2 cursor-pointer transition-colors duration-200 whitespace-nowrap",
-                    active
-                      ? "text-[var(--sys-on-primary)] font-semibold"
-                      : "text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)]"
-                  )}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </SlidingTabList>
+        <div className="px-4 sm:px-6 py-3 bg-[var(--sys-surface-container)]/70 border-b border-[var(--sys-outline-variant)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <div className="overflow-x-auto max-w-full min-w-0 pb-0.5">
+            <SlidingTabList
+              activeKey={activeTab}
+              ariaLabel="Admin Console Sections"
+              className="inline-flex flex-nowrap gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)]/80 border border-[var(--sys-outline-variant)]"
+              indicatorClassName="rounded-lg bg-[var(--sys-primary)] shadow-xs"
+            >
+              {(
+                [
+                  { id: "protection", label: "Protection Rules", icon: Sliders },
+                  ...(isPrimaryAdmin
+                    ? [{ id: "exports" as const, label: "Exports & Downloads", icon: Download }]
+                    : []),
+                  {
+                    id: "requests",
+                    label: pendingCount > 0 ? `Access Requests (${pendingCount})` : "Access Requests",
+                    icon: Inbox,
+                  },
+                  { id: "users", label: `Users & Allowlist (${approvals.length})`, icon: Users },
+                  { id: "audit", label: "Activity Log", icon: Activity },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn(
+                      "relative z-10 min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-2 cursor-pointer transition-colors duration-200 whitespace-nowrap shrink-0",
+                      active
+                        ? "text-[var(--sys-on-primary)] font-semibold"
+                        : "text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)]"
+                    )}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </SlidingTabList>
+          </div>
 
           {isPrimaryAdmin && (
             <button
               type="button"
               onClick={handleDownloadMasterBundle}
-              className="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] text-[var(--sys-on-surface)] border border-[var(--sys-outline)] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--sys-surface-lowest)] hover:bg-[var(--sys-surface-high)] text-[var(--sys-on-surface)] border border-[var(--sys-outline)] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap self-start sm:self-auto"
             >
               <Download className="w-3.5 h-3.5 text-[var(--sys-primary)]" />
               <span>Master Bundle (.json)</span>
@@ -398,7 +401,7 @@ export const AdminConsoleModal: React.FC = () => {
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-6">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
           {/* TAB 1: PROTECTION SETTINGS */}
           {activeTab === "protection" && (
             <form onSubmit={handleSaveSettings} className="space-y-6">
@@ -716,7 +719,7 @@ export const AdminConsoleModal: React.FC = () => {
                         <p className="text-xs text-[var(--sys-on-surface-secondary)] leading-relaxed">
                           {req.reason}
                         </p>
-                        <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] tabular-nums">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] tabular-nums">
                           <span>Provider: {req.provider}</span>
                           <span>·</span>
                           <span>Submitted: {formatTimestamp(req.createdAt)}</span>
@@ -736,7 +739,7 @@ export const AdminConsoleModal: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         {req.status !== "approved" && (
                           <button
                             type="button"

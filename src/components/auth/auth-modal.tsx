@@ -251,18 +251,18 @@ const AuthModalDialog: React.FC = () => {
           backdropFilter: "blur(40px) saturate(190%)",
           WebkitBackdropFilter: "blur(40px) saturate(190%)",
         }}
-        className="liquid-glass-regular w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-[var(--sys-outline)]"
+        className="liquid-glass-regular w-full max-w-md rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-[var(--sys-outline)]"
       >
         {/* Modal Header */}
-        <div className="px-6 pt-6 pb-4 border-b border-[var(--sys-outline-variant)] flex items-start justify-between gap-4">
-          <div className="space-y-1">
+        <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-[var(--sys-outline-variant)] flex items-start justify-between gap-3 sm:gap-4">
+          <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2 text-xs font-medium text-[var(--sys-primary)]">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Portfolio Access &amp; Authentication</span>
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Portfolio Access &amp; Authentication</span>
             </div>
             <h2
               id={titleId}
-              className="text-xl font-bold tracking-tight text-[var(--sys-on-surface)]"
+              className="text-lg sm:text-xl font-bold tracking-tight text-[var(--sys-on-surface)]"
             >
               {needsVerification
                 ? "Verify Your Email Address"
@@ -282,13 +282,13 @@ const AuthModalDialog: React.FC = () => {
             type="button"
             onClick={closeAuthModal}
             aria-label="Close authentication dialogue"
-            className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center bg-[var(--sys-surface-high)]/70 hover:bg-[var(--sys-surface-highest)] text-[var(--sys-on-surface-secondary)] border border-[var(--sys-outline-variant)] cursor-pointer transition-colors"
+            className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center bg-[var(--sys-surface-high)]/70 hover:bg-[var(--sys-surface-highest)] text-[var(--sys-on-surface-secondary)] border border-[var(--sys-outline-variant)] cursor-pointer transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           {/* Email Verification Pending View */}
           {needsVerification ? (
             <div className="space-y-4">
@@ -539,7 +539,7 @@ const AuthModalDialog: React.FC = () => {
                     <span>{authError.message}</span>
                   </div>
                   {authError.isUnauthorizedDomain && (
-                    <div className="space-y-2 pt-1 pl-6">
+                    <div className="space-y-2 pt-1 pl-0 sm:pl-6">
                       {currentHostname && (
                         <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline)] text-[var(--sys-on-surface)]">
                           <code className="font-mono text-[11px] truncate">{currentHostname}</code>
@@ -582,7 +582,7 @@ const AuthModalDialog: React.FC = () => {
                     </div>
                   )}
                   {authError.isProviderDisabled && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1 pl-6">
+                    <div className="flex flex-wrap items-center gap-2 pt-1 pl-0 sm:pl-6">
                       <button
                         type="button"
                         onClick={handleGoogle}
@@ -807,7 +807,7 @@ const AuthModalDialog: React.FC = () => {
                     Lottie (.json) exports &amp; Starter Theme CSS
                   </strong>
                   , and lets you request full bundle approval from{" "}
-                  <strong className="font-mono text-[var(--sys-on-surface)]">{ADMIN_EMAIL}</strong>.
+                  <strong className="font-mono text-[var(--sys-on-surface)] break-all">{ADMIN_EMAIL}</strong>.
                 </span>
               </div>
             </>

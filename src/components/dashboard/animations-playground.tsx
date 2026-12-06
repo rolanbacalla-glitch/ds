@@ -251,7 +251,7 @@ export const AnimationsPlayground: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left 4 Cols: Sticky Live Motion Inspector */}
-        <div className="lg:col-span-4 lg:sticky lg:top-20 tonal-card p-6 flex flex-col gap-5">
+        <div className="lg:col-span-4 lg:sticky lg:top-20 tonal-card p-4 sm:p-6 flex flex-col gap-5">
           {/* Preview Header */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -325,7 +325,7 @@ export const AnimationsPlayground: React.FC = () => {
           </div>
 
           {/* Playback & Reduced Motion Controls */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setPaused((prev) => !prev)}
@@ -423,7 +423,7 @@ export const AnimationsPlayground: React.FC = () => {
               </div>
 
               {isRegisteredUser ? (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={handleDownloadLottie}
@@ -479,7 +479,7 @@ export const AnimationsPlayground: React.FC = () => {
             <div className="space-y-2 pt-2 border-t border-[var(--sys-outline-variant)]/70">
               {canCopySnippets ? (
                 <>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={handleCopyJsx}
@@ -534,11 +534,11 @@ export const AnimationsPlayground: React.FC = () => {
         </div>
 
         {/* Right 8 Cols: Searchable & Categorised Micro-Animation Grid */}
-        <div className="lg:col-span-8 tonal-card p-6 flex flex-col gap-5">
+        <div className="lg:col-span-8 tonal-card p-4 sm:p-6 flex flex-col gap-5">
           <div className="flex flex-col gap-4 border-b border-[var(--sys-outline-variant)] pb-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--sys-on-surface)] flex items-center gap-2">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--sys-on-surface)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span>Browse Animations</span>
                   <span className="text-[11px] font-mono font-normal text-[var(--sys-primary)] tabular-nums">
                     {hasMoreLoaders && !showAll
@@ -572,11 +572,11 @@ export const AnimationsPlayground: React.FC = () => {
                 />
               </div>
 
-              <div className="overflow-x-auto pb-0.5">
+              <div className="overflow-x-auto max-w-full pb-0.5">
                 <SlidingTabList
                   activeKey={activeCategory}
                   ariaLabel="Animation Category Filter"
-                  className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] text-xs font-medium"
+                  className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] text-xs font-medium"
                   indicatorClassName="rounded-lg bg-[var(--sys-primary)] shadow-xs"
                 >
                   {CATEGORIES.map((cat) => {
@@ -596,7 +596,7 @@ export const AnimationsPlayground: React.FC = () => {
                           }
                         }}
                         className={cn(
-                          "relative z-10 px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer",
+                          "relative z-10 px-3 py-1.5 rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer",
                           active
                             ? "text-[var(--sys-on-primary)] font-semibold"
                             : "text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)]"

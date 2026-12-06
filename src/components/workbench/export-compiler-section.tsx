@@ -327,7 +327,7 @@ alwaysApply: true
       {/* Starter Seed Preview Card for Signed-In Members who don't yet have full export approval */}
       {isVerifiedMember && !canExport && (
         <div className="tonal-card overflow-hidden">
-          <div className="px-6 py-4 bg-[var(--sys-surface-container)] border-b border-[var(--sys-outline-variant)] flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 py-4 bg-[var(--sys-surface-container)] border-b border-[var(--sys-outline-variant)] flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--sys-on-surface)]">
                 <Sparkle size={15} weight="fill" className="text-[var(--sys-primary)]" />
@@ -357,7 +357,7 @@ alwaysApply: true
               )}
             </button>
           </div>
-          <div className="p-5 bg-[var(--sys-surface-lowest)]">
+          <div className="p-4 sm:p-5 bg-[var(--sys-surface-lowest)]">
             <pre className="p-4 rounded-xl bg-[var(--sys-surface-canvas)] border border-[var(--sys-outline-variant)] text-xs font-mono text-[var(--sys-on-surface-secondary)] overflow-x-auto leading-relaxed">
               <code>{starterSeedSnippet}</code>
             </pre>
@@ -368,41 +368,43 @@ alwaysApply: true
       {/* Full Multi-Platform Bundle Compiler */}
       <div id="export-compiler" className="scroll-mt-24 tonal-card overflow-hidden">
         {/* Platform Target Tabs */}
-        <div className="p-4 bg-[var(--sys-surface-container)] border-b border-[var(--sys-outline-variant)] flex flex-wrap items-center justify-between gap-3">
-          <SlidingTabList
-            activeKey={activeTarget}
-            ariaLabel="Export Platform Target"
-            className="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)]"
-            indicatorClassName="rounded-lg bg-[var(--sys-primary)] shadow-sm"
-          >
-            {[
-              { id: "tailwind" as const, label: "Tailwind v4 CSS", icon: FileCode },
-              { id: "figma" as const, label: "Figma Variables (DTCG)", icon: FigmaLogo },
-              { id: "stitch" as const, label: "Google Stitch (DESIGN.md)", icon: Sparkle },
-              { id: "cursor" as const, label: "IDE / Cursor Rules", icon: TerminalWindow },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTarget === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => setActiveTarget(tab.id)}
-                  className={cn(
-                    "relative z-10 min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-2 cursor-pointer transition-colors duration-200",
-                    active
-                      ? "text-[var(--sys-on-primary)] font-semibold"
-                      : "text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)]"
-                  )}
-                >
-                  <Icon size={15} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </SlidingTabList>
+        <div className="p-3 sm:p-4 bg-[var(--sys-surface-container)] border-b border-[var(--sys-outline-variant)] flex flex-wrap items-center justify-between gap-3">
+          <div className="overflow-x-auto max-w-full min-w-0 pb-0.5">
+            <SlidingTabList
+              activeKey={activeTarget}
+              ariaLabel="Export Platform Target"
+              className="inline-flex flex-nowrap gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)]"
+              indicatorClassName="rounded-lg bg-[var(--sys-primary)] shadow-sm"
+            >
+              {[
+                { id: "tailwind" as const, label: "Tailwind v4 CSS", icon: FileCode },
+                { id: "figma" as const, label: "Figma Variables (DTCG)", icon: FigmaLogo },
+                { id: "stitch" as const, label: "Google Stitch (DESIGN.md)", icon: Sparkle },
+                { id: "cursor" as const, label: "IDE / Cursor Rules", icon: TerminalWindow },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTarget === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onClick={() => setActiveTarget(tab.id)}
+                    className={cn(
+                      "relative z-10 min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200",
+                      active
+                        ? "text-[var(--sys-on-primary)] font-semibold"
+                        : "text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)]"
+                    )}
+                  >
+                    <Icon size={15} className="shrink-0" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </SlidingTabList>
+          </div>
 
           <div className="flex items-center gap-2">
             {canExport ? (
@@ -447,8 +449,8 @@ alwaysApply: true
         </div>
 
         {/* Metadata Bar */}
-        <div className="px-6 py-2.5 bg-[var(--sys-surface-lowest)] border-b border-[var(--sys-outline-variant)] flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--sys-on-surface-tertiary)]">
-          <span>
+        <div className="px-4 sm:px-6 py-2.5 bg-[var(--sys-surface-lowest)] border-b border-[var(--sys-outline-variant)] flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--sys-on-surface-tertiary)]">
+          <span className="break-all">
             Target Path: <strong className="text-[var(--sys-on-surface)]">{current.filename}</strong>
           </span>
           <span>
@@ -457,7 +459,7 @@ alwaysApply: true
         </div>
 
         {/* Output Preview */}
-        <div className="p-6 bg-[var(--sys-surface-lowest)] space-y-4">
+        <div className="p-4 sm:p-6 bg-[var(--sys-surface-lowest)] space-y-4">
           {!canExport && (
             <div className="p-4 rounded-xl bg-[var(--sys-surface-low)] border border-[var(--sys-outline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
@@ -504,7 +506,7 @@ alwaysApply: true
 
       {/* Developer Quick-Start Guide */}
       <div id="export-quickstart" className="scroll-mt-24 tonal-card overflow-hidden">
-        <div className="px-6 py-4 bg-[var(--sys-surface-container)] border-b border-[var(--sys-outline-variant)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="px-4 sm:px-6 py-4 bg-[var(--sys-surface-container)] border-b border-[var(--sys-outline-variant)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <RocketLaunch size={16} weight="bold" className="text-[var(--sys-primary)] shrink-0" />
             <div>
@@ -521,7 +523,7 @@ alwaysApply: true
           </span>
         </div>
 
-        <div className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
           {QUICKSTART_STEPS.map((item) => (
             <div
               key={item.id}
@@ -565,7 +567,7 @@ alwaysApply: true
 
       {/* Release Notes & Changelog */}
       <div id="export-changelog" className="scroll-mt-24 tonal-card overflow-hidden">
-        <div className="px-6 py-4 bg-[var(--sys-surface-container)] border-b border-[var(--sys-outline-variant)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="px-4 sm:px-6 py-4 bg-[var(--sys-surface-container)] border-b border-[var(--sys-outline-variant)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <ClockCounterClockwise size={16} weight="bold" className="text-[var(--sys-primary)] shrink-0" />
             <div>
@@ -584,7 +586,7 @@ alwaysApply: true
 
         <div className="divide-y divide-[var(--sys-outline-variant)]">
           {CHANGELOG_ENTRIES.map((entry) => (
-            <div key={entry.version} className="p-6 grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div key={entry.version} className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-4">
               <div className="md:col-span-3 space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-mono font-bold text-[var(--sys-on-surface)]">

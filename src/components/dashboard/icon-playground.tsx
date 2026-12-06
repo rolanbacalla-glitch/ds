@@ -308,7 +308,7 @@ export const IconPlayground: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left 4 Cols: Optical Keyline Inspector & Weight Controls */}
-        <div className="lg:col-span-4 lg:sticky lg:top-20 tonal-card p-6 flex flex-col gap-5">
+        <div className="lg:col-span-4 lg:sticky lg:top-20 tonal-card p-4 sm:p-6 flex flex-col gap-5">
           {/* Keyline Preview Box */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
@@ -473,7 +473,7 @@ export const IconPlayground: React.FC = () => {
           <div className="space-y-2 pt-2 border-t border-[var(--sys-outline-variant)]">
             {canCopySnippets ? (
               <>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => handleCopy("jsx", exports.code, "React JSX")}
@@ -536,10 +536,10 @@ export const IconPlayground: React.FC = () => {
         </div>
 
         {/* Right 8 Cols: Searchable Database Glyph Browser */}
-        <div className="lg:col-span-8 tonal-card p-6 flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-8 tonal-card p-4 sm:p-6 flex flex-col justify-between space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--sys-outline-variant)] pb-4">
-            <div>
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--sys-on-surface)] flex items-center gap-2">
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--sys-on-surface)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span>Browse Icons</span>
                 <span className="text-[11px] font-mono font-normal text-[var(--sys-primary)]">
                   ({ALL_ICONS.length.toLocaleString()} symbols connected)
@@ -551,36 +551,38 @@ export const IconPlayground: React.FC = () => {
             </div>
 
             {/* Filter by Database Set */}
-            <SlidingTabList
-              activeKey={activeSet}
-              ariaLabel="Icon Library Filter"
-              className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] text-xs font-medium"
-              indicatorClassName="rounded-lg bg-[var(--sys-primary)] shadow-xs"
-            >
-              {(
-                [
-                  { id: "all", label: "All Icons" },
-                  { id: "material", label: "Material Design" },
-                  { id: "phosphor", label: "Phosphor" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSet === tab.id}
-                  onClick={() => setActiveSet(tab.id)}
-                  className={cn(
-                    "relative z-10 px-2.5 py-1 rounded-lg transition-colors duration-200 cursor-pointer text-xs whitespace-nowrap",
-                    activeSet === tab.id
-                      ? "text-[var(--sys-on-primary)] font-semibold"
-                      : "text-[var(--sys-on-surface-tertiary)] hover:text-[var(--sys-on-surface)]"
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </SlidingTabList>
+            <div className="overflow-x-auto max-w-full pb-0.5">
+              <SlidingTabList
+                activeKey={activeSet}
+                ariaLabel="Icon Library Filter"
+                className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] text-xs font-medium"
+                indicatorClassName="rounded-lg bg-[var(--sys-primary)] shadow-xs"
+              >
+                {(
+                  [
+                    { id: "all", label: "All Icons" },
+                    { id: "material", label: "Material Design" },
+                    { id: "phosphor", label: "Phosphor" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeSet === tab.id}
+                    onClick={() => setActiveSet(tab.id)}
+                    className={cn(
+                      "relative z-10 px-2.5 py-1 rounded-lg transition-colors duration-200 cursor-pointer text-xs whitespace-nowrap shrink-0",
+                      activeSet === tab.id
+                        ? "text-[var(--sys-on-primary)] font-semibold"
+                        : "text-[var(--sys-on-surface-tertiary)] hover:text-[var(--sys-on-surface)]"
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </SlidingTabList>
+            </div>
           </div>
 
           {/* Search Box */}
@@ -632,7 +634,7 @@ export const IconPlayground: React.FC = () => {
           </div>
 
           {/* Icon Grid */}
-          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 min-h-[320px] content-start">
+          <div className="grid grid-cols-3 min-[420px]:grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 min-h-[320px] content-start">
             {filteredIcons.length > 0 ? (
               filteredIcons.map((item) => {
                 const active = selectedIcon.id === item.id;

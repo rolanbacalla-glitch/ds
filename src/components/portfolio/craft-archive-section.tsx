@@ -162,7 +162,7 @@ export function CraftArchiveSection() {
           onClick={() => setActiveItem(null)}
         >
           <div
-            className="liquid-glass-regular w-full max-w-2xl rounded-[var(--sys-radius-xl)] p-6 sm:p-8"
+            className="liquid-glass-regular max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[var(--sys-radius-xl)] p-5 sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--sys-outline-variant)] pb-4">
@@ -201,7 +201,7 @@ export function CraftArchiveSection() {
                 <dl className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
                   <div>
                     <dt className="text-[var(--sys-on-surface-tertiary)]">Original File</dt>
-                    <dd className="font-mono text-[var(--sys-on-surface)]">
+                    <dd className="font-mono text-[var(--sys-on-surface)] break-all">
                       {activeItem.sourceFilename}
                     </dd>
                   </div>

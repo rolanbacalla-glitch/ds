@@ -363,12 +363,12 @@ export function VisualArchivePopout({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-[28px] border border-[#D8D4CB] bg-[#FAF8F5] text-[#10161C] shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl sm:rounded-[28px] border border-[#D8D4CB] bg-[#FAF8F5] text-[#10161C] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Popout Top Bar — Native to rolanbacalla.space */}
-        <div className="flex items-center justify-between gap-4 border-b border-[#D8D4CB] bg-[#FAF8F5] px-5 py-4 sm:px-8 sm:py-5">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 sm:gap-4 border-b border-[#D8D4CB] bg-[#FAF8F5] px-4 py-3.5 sm:px-8 sm:py-5">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             {selectedWork ? (
               <button
                 type="button"
@@ -376,20 +376,20 @@ export function VisualArchivePopout({
                   setSelectedWork(null);
                   setStepIdx(0);
                 }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#D8D4CB] bg-white px-4 text-xs font-semibold text-[#10161C] transition-colors hover:border-[#10161C] focus-visible:outline-2 focus-visible:outline-[#2CA884] focus-visible:outline-offset-2"
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-[#D8D4CB] bg-white px-3.5 sm:px-4 text-xs font-semibold text-[#10161C] transition-colors hover:border-[#10161C] focus-visible:outline-2 focus-visible:outline-[#2CA884] focus-visible:outline-offset-2"
               >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                All 18 Works
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>All 18 Works</span>
               </button>
             ) : (
-              <span className="inline-flex h-7 items-center rounded-full bg-[#0F131A] px-3 font-mono text-[11px] font-semibold tabular-nums text-white">
+              <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-[#0F131A] px-3 font-mono text-[11px] font-semibold tabular-nums text-white">
                 ARCHIVE · 18
               </span>
             )}
-            <div>
+            <div className="min-w-0">
               <h2
                 id="visual-archive-popout-title"
-                className="text-lg font-bold tracking-[-0.02em] text-[#10161C] sm:text-xl"
+                className="text-base sm:text-xl font-bold tracking-[-0.02em] text-[#10161C] line-clamp-1 sm:line-clamp-none"
               >
                 {selectedWork ? selectedWork.title : "Selected Visual Archive"}
               </h2>
@@ -413,14 +413,14 @@ export function VisualArchivePopout({
         </div>
 
         {/* Scrollable Popout Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-8">
+        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-8 sm:py-6">
           {!selectedWork ? (
             <div className="space-y-6">
               {/* Filter Bar */}
               <div
                 role="tablist"
                 aria-label="Filter visual archive by discipline"
-                className="flex flex-wrap items-center gap-2"
+                className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
               >
                 {PILLARS.map((pillar) => {
                   const isActive = activePillar === pillar.id;
@@ -431,7 +431,7 @@ export function VisualArchivePopout({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActivePillar(pillar.id)}
-                      className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#2CA884] focus-visible:outline-offset-2 ${
+                      className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#2CA884] focus-visible:outline-offset-2 ${
                         isActive
                           ? "bg-[#0F171E] text-white"
                           : "border border-[#D8D4CB] bg-white text-[#10161C] hover:border-[#10161C]"
@@ -451,7 +451,7 @@ export function VisualArchivePopout({
                 {filteredWorks.map((work, idx) => (
                   <article
                     key={work.id}
-                    className={`group relative flex flex-col justify-between overflow-hidden rounded-[24px] bg-[#0F131A] p-6 text-white transition-transform duration-200 hover:-translate-y-0.5 ${
+                    className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-[24px] bg-[#0F131A] p-4 sm:p-6 text-white transition-transform duration-200 hover:-translate-y-0.5 ${
                       idx === 0 && activePillar === "All" ? "md:col-span-2" : ""
                     }`}
                   >
@@ -525,7 +525,7 @@ export function VisualArchivePopout({
             <div className="space-y-6">
               {/* Top Meta & KPI Strip */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-                <div className="rounded-[24px] border border-[#D8D4CB] bg-white p-6 lg:col-span-8">
+                <div className="rounded-2xl sm:rounded-[24px] border border-[#D8D4CB] bg-white p-4 sm:p-6 lg:col-span-8">
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2CA884]">
                     {selectedWork.pillar} · {selectedWork.aspectNote}
                   </p>
@@ -550,7 +550,7 @@ export function VisualArchivePopout({
                 </div>
 
                 {/* Source Board Quick Links (# placeholders ready to swap) */}
-                <div className="rounded-[24px] border border-[#D8D4CB] bg-white p-6 lg:col-span-4">
+                <div className="rounded-2xl sm:rounded-[24px] border border-[#D8D4CB] bg-white p-4 sm:p-6 lg:col-span-4">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
                       Source Boards ({selectedWork.sourceFiles.length})
@@ -577,7 +577,7 @@ export function VisualArchivePopout({
 
               {/* Interactive Hardware Bezel Preview (Cambridge Audio) */}
               {selectedWork.hasHardwarePreview && (
-                <div className="rounded-[24px] bg-[#0F131A] p-6 text-white">
+                <div className="rounded-2xl sm:rounded-[24px] bg-[#0F131A] p-4 sm:p-6 text-white">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-wider text-[#54D6AE]">
@@ -646,7 +646,7 @@ export function VisualArchivePopout({
               )}
 
               {/* Adaptive Stage / Panoramic Flow Rail */}
-              <div className="rounded-[24px] border border-[#D8D4CB] bg-white p-6">
+              <div className="rounded-2xl sm:rounded-[24px] border border-[#D8D4CB] bg-white p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B7280]">
@@ -678,7 +678,7 @@ export function VisualArchivePopout({
                 </div>
 
                 <div
-                  className={`mt-4 rounded-2xl border p-6 transition-colors ${
+                  className={`mt-4 rounded-2xl border p-4 sm:p-6 transition-colors ${
                     stageMode === "dark" ||
                     (stageMode === "auto" && selectedWork.stageTone !== "light")
                       ? "border-white/10 bg-[#0F131A] text-white"
@@ -687,7 +687,7 @@ export function VisualArchivePopout({
                 >
                   {selectedWork.flowSteps ? (
                     <div className="space-y-4">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs text-[#54D6AE]">
                           STEP {selectedWork.flowSteps[stepIdx]?.step} / 0
                           {selectedWork.flowSteps.length}
@@ -757,12 +757,12 @@ export function VisualArchivePopout({
         </div>
 
         {/* Popout Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D8D4CB] bg-[#FAF8F5] px-5 py-3.5 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D8D4CB] bg-[#FAF8F5] px-4 py-3.5 sm:px-8">
           <p className="flex items-center gap-2 text-xs text-[#6B7280]">
-            <Sparkles className="h-3.5 w-3.5 text-[#2CA884]" aria-hidden="true" />
-            Designed as a drop-in popout for <strong className="text-[#10161C]">rolanbacalla.space</strong>
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2CA884]" aria-hidden="true" />
+            <span>Designed as a drop-in popout for <strong className="text-[#10161C]">rolanbacalla.space</strong></span>
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <a
               href="#"
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#D8D4CB] bg-white px-4 text-xs font-semibold text-[#10161C] hover:border-[#10161C]"

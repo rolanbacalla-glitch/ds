@@ -233,8 +233,8 @@ export default function Home() {
         <div className="space-y-12">
           {/* Clean, Modern Product Hero (Zero Serif Clutter, Zero Nested Box Noise) */}
           <section className="space-y-6 pb-10 border-b border-[var(--sys-outline-variant)]">
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-[var(--sys-on-surface-tertiary)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--sys-primary)]" />
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-[var(--sys-on-surface-tertiary)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--sys-primary)] shrink-0" />
               <span>RB Design System v{TOKEN_BUILD_METADATA.version}</span>
               <span aria-hidden="true">·</span>
               <span>{portfolioSettings.ownerDisplayName}</span>
@@ -257,7 +257,7 @@ export default function Home() {
 
           {/* Compact Live Theme & Seed Strip */}
           <section className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-mono uppercase tracking-wider text-[var(--sys-on-surface-tertiary)]">
                 Live Brand Seed
               </h2>

@@ -476,11 +476,11 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
 
             {/* Main Stage: Either Live Component or Copyable Code */}
             {viewMode === "preview" ? (
-              <div className="p-6 sm:p-10 flex-1 flex flex-col justify-center swiss-grid-bg min-h-[380px]">
+              <div className="p-4 sm:p-10 flex-1 flex flex-col justify-center swiss-grid-bg min-h-[380px]">
                 {/* SPECIMEN 1: FORM FIELD INPUT */}
                 {spec.slug === "form-field" && (
-                  <div className="max-w-lg w-full mx-auto tonal-card-elevated p-6 space-y-6 shadow-xl">
-                    <div className="flex items-center justify-between border-b border-[var(--sys-outline-variant)] pb-3">
+                  <div className="max-w-lg w-full mx-auto tonal-card-elevated p-4 sm:p-6 space-y-6 shadow-xl">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--sys-outline-variant)] pb-3">
                       <div>
                         <span className="text-[11px] font-mono uppercase text-[var(--sys-primary)] font-semibold">
                           LIVE SPECIMEN // FORM-FIELD
@@ -533,7 +533,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
                           aria-errormessage={isInvalidField ? `${formInputId}-error` : undefined}
                           placeholder="oklch(0.77 0.152 258)"
                           className={cn(
-                            "w-full min-h-[44px] pl-10 pr-20 py-2.5 rounded-[var(--comp-form-field-radius)] text-sm font-mono tabular-nums transition-all",
+                            "w-full min-h-[44px] pl-10 pr-16 sm:pr-20 py-2.5 rounded-[var(--comp-form-field-radius)] text-sm font-mono tabular-nums transition-all",
                             "bg-[var(--comp-form-field-bg-default)] text-[var(--comp-form-field-text-value)]",
                             "border border-[var(--comp-form-field-border-default)]",
                             "hover:bg-[var(--comp-form-field-bg-hover)]",
@@ -625,7 +625,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
                 {/* SPECIMEN 2: FOCUS-TRAPPED MODAL DIALOG */}
                 {spec.slug === "modal-dialog" && (
                   <div className="max-w-xl w-full mx-auto space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <button
                         ref={modalTriggerRef}
                         type="button"
@@ -648,14 +648,14 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
                         aria-labelledby={modalTitleId}
                         aria-describedby={modalDescId}
                         className={cn(
-                          "rounded-[var(--comp-modal-dialog-radius)] p-6 bg-[var(--comp-modal-dialog-bg-surface)] border border-[var(--comp-modal-dialog-border-surface)] shadow-2xl space-y-5 transition-all",
+                          "rounded-[var(--comp-modal-dialog-radius)] p-4 sm:p-6 bg-[var(--comp-modal-dialog-bg-surface)] border border-[var(--comp-modal-dialog-border-surface)] shadow-2xl space-y-5 transition-all",
                           isFocusSimulated &&
                             "outline-2 outline-offset-2 outline-[var(--sys-primary)]",
                           isInvalidField && "border-[var(--border-feedback-error)]",
                           isDisabled && "opacity-50 pointer-events-none"
                         )}
                       >
-                        <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-start justify-between gap-3 sm:gap-4">
                           <div className="space-y-1">
                             <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--sys-primary)] font-semibold">
                               Z-LEVEL 2 // RADIX FOCUSSCOPE DIALOG
@@ -733,7 +733,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
                           </div>
                         )}
 
-                        <footer className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--sys-outline-variant)]">
+                        <footer className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-3 border-t border-[var(--sys-outline-variant)]">
                           <button
                             type="button"
                             onClick={() => {
@@ -860,15 +860,17 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
                                 <td className="py-3 px-4 font-semibold text-[var(--comp-data-table-text-cell)]">
                                   {tok.cssVar}
                                 </td>
-                                <td className="py-3 px-4 text-[var(--sys-on-surface-secondary)] flex items-center gap-2">
-                                  <span
-                                    className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0"
-                                    style={{
-                                      backgroundColor:
-                                        theme === "dark" ? tok.darkHex : tok.lightHex,
-                                    }}
-                                  />
-                                  <span>{theme === "dark" ? tok.darkOklch : tok.lightOklch}</span>
+                                <td className="py-3 px-4 text-[var(--sys-on-surface-secondary)]">
+                                  <div className="flex items-center gap-2 whitespace-nowrap">
+                                    <span
+                                      className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0"
+                                      style={{
+                                        backgroundColor:
+                                          theme === "dark" ? tok.darkHex : tok.lightHex,
+                                      }}
+                                    />
+                                    <span>{theme === "dark" ? tok.darkOklch : tok.lightOklch}</span>
+                                  </div>
                                 </td>
                                 <td className="py-3 px-4">
                                   <span className="px-2 py-0.5 rounded-full text-[11px] bg-[var(--bg-feedback-success-subtle)] text-[var(--text-feedback-success)] font-semibold">
@@ -886,7 +888,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
 
                 {/* SPECIMEN 4: M3 SHAPE-MORPHING BUTTON */}
                 {spec.slug === "button" && (
-                  <div className="max-w-lg w-full mx-auto tonal-card-elevated p-6 space-y-6">
+                  <div className="max-w-lg w-full mx-auto tonal-card-elevated p-4 sm:p-6 space-y-6">
                     <div className="space-y-1">
                       <span className="text-[11px] font-mono uppercase text-[var(--sys-primary)] font-semibold">
                         01 // M3 EXPRESSIVE SHAPE MORPH
@@ -951,9 +953,9 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
               </div>
             ) : (
               /* Copyable React / TypeScript Code Block View (Open Access — v3.0) */
-              <div className="p-6 bg-[var(--sys-surface-lowest)] flex-1 flex flex-col justify-between space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono text-[var(--sys-on-surface-secondary)]">
+              <div className="p-4 sm:p-6 bg-[var(--sys-surface-lowest)] flex-1 flex flex-col justify-between space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs font-mono text-[var(--sys-on-surface-secondary)] break-all">
                     src/components/ui/{spec.slug}.tsx · Strict TypeScript · Zero `any`
                   </span>
                   <button
@@ -984,7 +986,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
           {/* Right 4 Columns: WAI-ARIA Contract, Keyboard Map & Cross-Platform Bindings */}
           <div className="lg:col-span-4 space-y-6">
             {/* WAI-ARIA & Keyboard Navigation Card */}
-            <div className="tonal-card p-6 space-y-5">
+            <div className="tonal-card p-4 sm:p-6 space-y-5">
               <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--sys-primary)] font-semibold">
                 <Keyboard size={16} />
                 <span>Keyboard & WAI-ARIA 1.2 Spec</span>
@@ -1034,23 +1036,23 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
             </div>
 
             {/* Cross-Platform Bindings (Figma + Stitch) */}
-            <div className="tonal-card p-6 space-y-3">
+            <div className="tonal-card p-4 sm:p-6 space-y-3">
               <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--sys-primary)] font-semibold">
                 <Cube size={16} />
                 <span>Multi-Platform Sync Keys</span>
               </div>
               <div className="text-xs space-y-2 font-mono">
-                <div className="flex justify-between py-1.5 border-b border-[var(--sys-outline-variant)]">
+                <div className="flex flex-wrap justify-between gap-2 py-1.5 border-b border-[var(--sys-outline-variant)]">
                   <span className="text-[var(--sys-on-surface-tertiary)]">Figma Node:</span>
-                  <span className="text-[var(--sys-on-surface)]">{spec.figmaNodePath}</span>
+                  <span className="text-[var(--sys-on-surface)] break-all">{spec.figmaNodePath}</span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-[var(--sys-outline-variant)]">
+                <div className="flex flex-wrap justify-between gap-2 py-1.5 border-b border-[var(--sys-outline-variant)]">
                   <span className="text-[var(--sys-on-surface-tertiary)]">Google Stitch:</span>
-                  <span className="text-[var(--sys-primary)]">{spec.stitchComponentKey}</span>
+                  <span className="text-[var(--sys-primary)] break-all">{spec.stitchComponentKey}</span>
                 </div>
-                <div className="flex justify-between py-1.5">
+                <div className="flex flex-wrap justify-between gap-2 py-1.5">
                   <span className="text-[var(--sys-on-surface-tertiary)]">Concentric Formula:</span>
-                  <span className="text-[var(--sys-on-surface-secondary)] text-right max-w-[200px]">
+                  <span className="text-[var(--sys-on-surface-secondary)] sm:text-right sm:max-w-[200px]">
                     {spec.concentricFormula}
                   </span>
                 </div>
@@ -1060,7 +1062,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
         </section>
 
         {/* 3. Tier-2 Semantic & Tier-3 Component Token Lineage Table */}
-        <section aria-labelledby="token-lineage-heading" className="tonal-card p-6 sm:p-8 space-y-6">
+        <section aria-labelledby="token-lineage-heading" className="tonal-card p-4 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--sys-outline-variant)] pb-5">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[var(--sys-primary)] font-semibold">
@@ -1166,7 +1168,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
         {/* 4. Visual Anatomy, Usage Guardrails & WCAG 2.2 Benchmarks */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Anatomy Breakdown */}
-          <div className="lg:col-span-6 tonal-card p-6 space-y-4">
+          <div className="lg:col-span-6 tonal-card p-4 sm:p-6 space-y-4">
             <h3 className="text-lg font-bold text-[var(--sys-on-surface)]">
               Visual Anatomy & Slot Geometry
             </h3>
@@ -1176,14 +1178,14 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
                   key={item.slot}
                   className="p-3.5 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] space-y-1"
                 >
-                  <div className="flex items-center justify-between text-xs font-mono">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                     <span className="font-bold text-[var(--sys-primary)]">{item.slot}</span>
                     <span className="text-[var(--sys-on-surface-tertiary)]">{item.element}</span>
                   </div>
                   <div className="text-xs text-[var(--sys-on-surface)] font-medium">
                     {item.geometry}
                   </div>
-                  <div className="text-[11px] font-mono text-[var(--sys-on-surface-secondary)]">
+                  <div className="text-[11px] font-mono text-[var(--sys-on-surface-secondary)] break-words">
                     Token: {item.tokenBinding}
                   </div>
                 </div>
@@ -1193,7 +1195,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
 
           {/* Do / Don't + WCAG 2.2 Verification */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="tonal-card p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="tonal-card p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <div className="text-xs font-mono uppercase text-[var(--text-feedback-success)] font-bold flex items-center gap-1.5">
                   <CheckCircle size={15} weight="fill" />
@@ -1218,7 +1220,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
               </div>
             </div>
 
-            <div className="tonal-card p-6 space-y-3">
+            <div className="tonal-card p-4 sm:p-6 space-y-3">
               <div className="flex items-center gap-2 text-xs font-mono uppercase text-[var(--sys-primary)] font-semibold">
                 <Info size={16} />
                 <span>WCAG 2.2 AA Verification Gates</span>
@@ -1227,7 +1229,7 @@ export const ComponentPortalClient: React.FC<ComponentPortalClientProps> = ({
                 {spec.accessibilityRules.map((rule) => (
                   <div
                     key={rule.criterion}
-                    className="p-3 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] flex items-start justify-between gap-4"
+                    className="p-3 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] flex flex-col min-[420px]:flex-row items-start justify-between gap-2 sm:gap-4"
                   >
                     <div className="space-y-1">
                       <div className="text-xs font-bold text-[var(--sys-on-surface)]">

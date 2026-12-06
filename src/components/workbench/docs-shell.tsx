@@ -281,14 +281,14 @@ export const DocsShell: React.FC<DocsShellProps> = ({
     <div className="min-h-screen bg-[var(--sys-surface-canvas)] text-[var(--sys-on-surface)] flex flex-col">
       {/* Single Clean Hairline Top Bar (56px) */}
       <header className="sticky top-0 z-40 h-14 border-b border-[var(--sys-outline-variant)] bg-[var(--sys-surface-canvas)]/85 backdrop-blur-md">
-        <div className="max-w-[1440px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: Mobile Drawer Toggle + Brand */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)] hover:bg-[var(--sys-surface-low)] transition-colors cursor-pointer"
+              className="lg:hidden w-9 h-9 rounded-md inline-flex items-center justify-center text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)] hover:bg-[var(--sys-surface-low)] transition-colors cursor-pointer shrink-0"
             >
               <List size={18} />
             </button>
@@ -296,22 +296,22 @@ export const DocsShell: React.FC<DocsShellProps> = ({
             <button
               type="button"
               onClick={() => handleNavClick("overview")}
-              className="flex items-center gap-2.5 text-left cursor-pointer group rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sys-primary)]"
+              className="flex items-center gap-2 sm:gap-2.5 text-left cursor-pointer group rounded-md min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sys-primary)]"
             >
               <span className="w-6 h-6 rounded-md bg-[var(--sys-on-surface)] text-[var(--sys-surface-canvas)] font-mono text-[11px] font-bold inline-flex items-center justify-center shrink-0">
                 RB
               </span>
-              <span className="text-sm font-semibold tracking-tight text-[var(--sys-on-surface)] whitespace-nowrap">
+              <span className="text-xs min-[380px]:text-sm font-semibold tracking-tight text-[var(--sys-on-surface)] truncate">
                 RB Design System
               </span>
-              <span className="hidden sm:inline-flex text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--sys-surface-low)] text-[var(--sys-on-surface-tertiary)] border border-[var(--sys-outline-variant)]">
+              <span className="hidden sm:inline-flex text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--sys-surface-low)] text-[var(--sys-on-surface-tertiary)] border border-[var(--sys-outline-variant)] shrink-0">
                 v{TOKEN_BUILD_METADATA.version}
               </span>
             </button>
           </div>
 
           {/* Right: Search, Brand Preset, Theme Toggle, Account */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Search / Command Trigger */}
             <button
               type="button"
@@ -348,7 +348,7 @@ export const DocsShell: React.FC<DocsShellProps> = ({
                     onClick={() => setPresetMenuOpen(false)}
                     aria-hidden="true"
                   />
-                  <div className="absolute right-0 mt-2 w-56 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline)] shadow-xl p-1.5 z-50">
+                  <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline)] shadow-xl p-1.5 z-50">
                     <div className="px-2 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[var(--sys-on-surface-tertiary)]">
                       OKLCH Brand Preset
                     </div>
@@ -511,39 +511,39 @@ export const DocsShell: React.FC<DocsShellProps> = ({
             {children}
 
             {/* Previous / Next Pagination Footer */}
-            <footer className="mt-16 pt-6 border-t border-[var(--sys-outline-variant)] flex items-center justify-between gap-4">
+            <footer className="mt-14 sm:mt-16 pt-6 border-t border-[var(--sys-outline-variant)] flex flex-col min-[420px]:flex-row min-[420px]:items-center justify-between gap-4">
               {prevTarget ? (
                 <button
                   type="button"
                   onClick={prevTarget.onClick}
-                  className="group flex flex-col items-start gap-1 text-left cursor-pointer"
+                  className="group flex flex-col items-start gap-1 text-left cursor-pointer min-w-0 flex-1"
                 >
                   <span className="text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] inline-flex items-center gap-1">
                     <ArrowLeft size={12} /> Previous
                   </span>
-                  <span className="text-sm font-medium text-[var(--sys-on-surface)] group-hover:text-[var(--sys-primary)] transition-colors">
+                  <span className="text-sm font-medium text-[var(--sys-on-surface)] group-hover:text-[var(--sys-primary)] transition-colors truncate max-w-full">
                     {prevTarget.label}
                   </span>
                 </button>
               ) : (
-                <div />
+                <div className="hidden min-[420px]:block" />
               )}
 
               {nextTarget ? (
                 <button
                   type="button"
                   onClick={nextTarget.onClick}
-                  className="group flex flex-col items-end gap-1 text-right cursor-pointer"
+                  className="group flex flex-col items-start min-[420px]:items-end gap-1 text-left min-[420px]:text-right cursor-pointer min-w-0 flex-1"
                 >
                   <span className="text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] inline-flex items-center gap-1">
                     Next <ArrowRight size={12} />
                   </span>
-                  <span className="text-sm font-medium text-[var(--sys-on-surface)] group-hover:text-[var(--sys-primary)] transition-colors">
+                  <span className="text-sm font-medium text-[var(--sys-on-surface)] group-hover:text-[var(--sys-primary)] transition-colors truncate max-w-full">
                     {nextTarget.label}
                   </span>
                 </button>
               ) : (
-                <div />
+                <div className="hidden min-[420px]:block" />
               )}
             </footer>
           </div>
@@ -613,7 +613,7 @@ export const DocsShell: React.FC<DocsShellProps> = ({
                       type="button"
                       onClick={() => handleNavClick(item.id)}
                       className={cn(
-                        "w-full px-2.5 py-2 rounded-md text-sm flex items-center gap-2.5 text-left cursor-pointer",
+                        "w-full min-h-[44px] px-2.5 py-2.5 rounded-md text-sm flex items-center gap-2.5 text-left cursor-pointer",
                         active
                           ? "bg-[var(--sys-surface-low)] text-[var(--sys-on-surface)] font-medium"
                           : "text-[var(--sys-on-surface-secondary)] hover:bg-[var(--sys-surface-low)]/60"
@@ -621,7 +621,7 @@ export const DocsShell: React.FC<DocsShellProps> = ({
                     >
                       <Icon
                         size={16}
-                        className={active ? "text-[var(--sys-primary)]" : "text-[var(--sys-on-surface-tertiary)]"}
+                        className={active ? "text-[var(--sys-primary)] shrink-0" : "text-[var(--sys-on-surface-tertiary)] shrink-0"}
                       />
                       <span>{item.label}</span>
                     </button>
@@ -637,13 +637,13 @@ export const DocsShell: React.FC<DocsShellProps> = ({
               <Link
                 href="/portfolio"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full px-2.5 py-2 rounded-md text-sm flex items-center justify-between gap-2 text-[var(--sys-on-surface-secondary)] hover:bg-[var(--sys-surface-low)]/60"
+                className="w-full min-h-[44px] px-2.5 py-2.5 rounded-md text-sm flex items-center justify-between gap-2 text-[var(--sys-on-surface-secondary)] hover:bg-[var(--sys-surface-low)]/60"
               >
                 <span className="flex items-center gap-2.5">
-                  <Briefcase size={16} className="text-[var(--sys-on-surface-tertiary)]" />
+                  <Briefcase size={16} className="text-[var(--sys-on-surface-tertiary)] shrink-0" />
                   <span>Case Studies</span>
                 </span>
-                <ArrowUpRight size={14} className="text-[var(--sys-on-surface-tertiary)]" />
+                <ArrowUpRight size={14} className="text-[var(--sys-on-surface-tertiary)] shrink-0" />
               </Link>
             </div>
           </div>

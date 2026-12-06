@@ -39,15 +39,15 @@ export default function PortfolioPopoutPreviewPage() {
     <div className="min-h-screen bg-[#EAECEF] px-4 py-6 text-[#10161C] sm:px-6 lg:py-8">
       <div className="mx-auto max-w-[1380px] space-y-5 lg:space-y-6">
         {/* Integration Preview Context Banner */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-[#D8D4CB] bg-[#0F131A] px-6 py-4 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl sm:rounded-[24px] border border-[#D8D4CB] bg-[#0F131A] px-4 sm:px-6 py-4 text-white">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-            <Sparkles className="h-4 w-4 text-[#54D6AE]" aria-hidden="true" />
+            <Sparkles className="h-4 w-4 shrink-0 text-[#54D6AE]" aria-hidden="true" />
             <span>
               <strong>rolanbacalla.space Popout Preview</strong> — Click any{" "}
               <span className="text-[#54D6AE]">Visual Archive (18 Works)</span> trigger below to test the drop-in modal.
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => openPopout("All")}
@@ -69,7 +69,7 @@ export default function PortfolioPopoutPreviewPage() {
         {/* Simulated Section 03 (#work) from rolanbacalla.space */}
         <section
           aria-labelledby="work-section-heading"
-          className="rounded-[28px] border border-[#D8D4CB] bg-[#FAF8F5] p-6 shadow-[0_1px_3px_rgba(16,22,28,0.04)] sm:p-10 lg:rounded-[36px] lg:p-14"
+          className="rounded-2xl sm:rounded-[28px] border border-[#D8D4CB] bg-[#FAF8F5] p-5 shadow-[0_1px_3px_rgba(16,22,28,0.04)] sm:p-10 lg:rounded-[36px] lg:p-14"
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
@@ -104,7 +104,7 @@ export default function PortfolioPopoutPreviewPage() {
             {EXISTING_CARDS.map((card) => (
               <article
                 key={card.title}
-                className="flex min-h-[280px] flex-col justify-between rounded-[24px] bg-[#0B0F14] p-7 text-white"
+                className="flex min-h-[240px] sm:min-h-[280px] flex-col justify-between rounded-[24px] bg-[#0B0F14] p-5 sm:p-7 text-white"
               >
                 <span className="text-xs font-medium text-neutral-400">{card.category}</span>
                 <div>

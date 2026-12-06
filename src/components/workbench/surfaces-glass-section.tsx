@@ -118,10 +118,10 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
 
       {/* Part 1: 5-Step Solid Content Surfaces */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--sys-on-surface-secondary)] flex items-center gap-2">
-            <Stack size={16} className="text-[var(--sys-primary)]" />
-            5-Step Solid Card Surfaces (For Page Content & Data)
+            <Stack size={16} className="text-[var(--sys-primary)] shrink-0" />
+            <span>5-Step Solid Card Surfaces (For Page Content &amp; Data)</span>
           </h3>
           <span className="text-xs text-[var(--sys-on-surface-tertiary)]">
             Subtle brightness steps create depth without heavy drop shadows
@@ -164,7 +164,7 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
       {/* Part 2: Interactive Frosted Glass Preview */}
       <div id="glass-preview" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Interactive Lensing Viewport */}
-        <div className="lg:col-span-8 tonal-card p-6 flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-8 tonal-card p-4 sm:p-6 flex flex-col justify-between space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-[var(--sys-on-surface)] flex items-center gap-2">
@@ -177,40 +177,42 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
             </div>
 
             {/* Stage Background Selector */}
-            <SlidingTabList
-              activeKey={stageBackdrop}
-              ariaLabel="Stage background style"
-              className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] text-xs"
-              indicatorClassName="rounded-md bg-[var(--sys-primary)] shadow-xs"
-            >
-              {(
-                [
-                  { id: "chromatic", label: "Colourful Media" },
-                  { id: "editorial", label: "Article Text" },
-                  { id: "grid", label: "Grid Layout" },
-                ] as const
-              ).map((bg) => (
-                <button
-                  key={bg.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={stageBackdrop === bg.id}
-                  onClick={() => setStageBackdrop(bg.id)}
-                  className={cn(
-                    "relative z-10 px-2.5 py-1 rounded-md text-xs font-medium transition-colors duration-200 whitespace-nowrap cursor-pointer",
-                    stageBackdrop === bg.id
-                      ? "text-[var(--sys-on-primary)] font-semibold"
-                      : "text-[var(--sys-on-surface-tertiary)] hover:text-[var(--sys-on-surface)]"
-                  )}
-                >
-                  {bg.label}
-                </button>
-              ))}
-            </SlidingTabList>
+            <div className="overflow-x-auto max-w-full pb-0.5">
+              <SlidingTabList
+                activeKey={stageBackdrop}
+                ariaLabel="Stage background style"
+                className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-lg bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] text-xs"
+                indicatorClassName="rounded-md bg-[var(--sys-primary)] shadow-xs"
+              >
+                {(
+                  [
+                    { id: "chromatic", label: "Colourful Media" },
+                    { id: "editorial", label: "Article Text" },
+                    { id: "grid", label: "Grid Layout" },
+                  ] as const
+                ).map((bg) => (
+                  <button
+                    key={bg.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={stageBackdrop === bg.id}
+                    onClick={() => setStageBackdrop(bg.id)}
+                    className={cn(
+                      "relative z-10 px-2.5 py-1 rounded-md text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer",
+                      stageBackdrop === bg.id
+                        ? "text-[var(--sys-on-primary)] font-semibold"
+                        : "text-[var(--sys-on-surface-tertiary)] hover:text-[var(--sys-on-surface)]"
+                    )}
+                  >
+                    {bg.label}
+                  </button>
+                ))}
+              </SlidingTabList>
+            </div>
           </div>
 
           {/* The Stage Canvas */}
-          <div className="relative h-[340px] rounded-2xl overflow-hidden border border-[var(--sys-outline)] flex items-center justify-center p-6 select-none">
+          <div className="relative min-h-[320px] sm:h-[340px] rounded-2xl overflow-hidden border border-[var(--sys-outline)] flex items-center justify-center p-3.5 sm:p-6 select-none">
             {/* Underlying Content Layer (Z-Level 0/1) */}
             {stageBackdrop === "chromatic" && (
               <div
@@ -224,38 +226,38 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
                   `,
                 }}
               >
-                <div className="p-8 grid grid-cols-3 gap-4 opacity-85">
-                  <div className="p-4 rounded-xl bg-black/25 backdrop-blur-none border border-white/15 text-white">
+                <div className="p-3 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 opacity-85">
+                  <div className="p-3 sm:p-4 rounded-xl bg-black/25 backdrop-blur-none border border-white/15 text-white">
                     <div className="font-mono text-[10px] uppercase opacity-70">Now Playing</div>
-                    <div className="text-lg font-bold mt-1">Spatial Audio Stream</div>
+                    <div className="text-sm sm:text-lg font-bold mt-1">Spatial Audio Stream</div>
                   </div>
-                  <div className="p-4 rounded-xl bg-black/25 border border-white/15 text-white">
+                  <div className="p-3 sm:p-4 rounded-xl bg-black/25 border border-white/15 text-white">
                     <div className="font-mono text-[10px] uppercase opacity-70">Brightness</div>
-                    <div className="text-lg font-bold mt-1 tabular-nums">1,240 nits HDR</div>
+                    <div className="text-sm sm:text-lg font-bold mt-1 tabular-nums">1,240 nits HDR</div>
                   </div>
-                  <div className="p-4 rounded-xl bg-black/25 border border-white/15 text-white">
+                  <div className="p-3 sm:p-4 rounded-xl bg-black/25 border border-white/15 text-white">
                     <div className="font-mono text-[10px] uppercase opacity-70">Refresh Rate</div>
-                    <div className="text-lg font-bold mt-1 tabular-nums">120 Hz Smooth</div>
+                    <div className="text-sm sm:text-lg font-bold mt-1 tabular-nums">120 Hz Smooth</div>
                   </div>
                 </div>
               </div>
             )}
 
             {stageBackdrop === "editorial" && (
-              <div className="absolute inset-0 bg-[var(--sys-surface-lowest)] p-8 overflow-hidden space-y-4">
-                <div className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
+              <div className="absolute inset-0 bg-[var(--sys-surface-lowest)] p-4 sm:p-8 overflow-hidden space-y-3 sm:space-y-4">
+                <div className="text-lg sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--sys-on-surface)]">
                   “Translucent surfaces separate floating controls from the content underneath.”
                 </div>
-                <p className="text-sm text-[var(--sys-on-surface-secondary)] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[var(--sys-on-surface-secondary)] leading-relaxed">
                   Frosted glass creates a dedicated layer for navigation bars, search menus, and
                   floating toolbars. When page text scrolls behind a frosted glass bar, background
                   blur softens the text behind it so your navigation stays crisp and easy to read.
                 </p>
-                <div className="grid grid-cols-3 gap-3 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 pt-1 sm:pt-2">
                   {[1, 2, 3].map((n) => (
                     <div
                       key={n}
-                      className="p-3 rounded-lg bg-[var(--sys-surface-low)] border border-[var(--sys-outline-variant)] text-xs font-medium text-[var(--sys-on-surface-secondary)]"
+                      className="p-2.5 sm:p-3 rounded-lg bg-[var(--sys-surface-low)] border border-[var(--sys-outline-variant)] text-xs font-medium text-[var(--sys-on-surface-secondary)]"
                     >
                       Article Card 0{n} • Solid Surface
                     </div>
@@ -265,15 +267,15 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
             )}
 
             {stageBackdrop === "grid" && (
-              <div className="absolute inset-0 swiss-grid-bg bg-[var(--sys-surface-lowest)] flex items-center justify-between px-12">
-                <div className="w-40 h-40 rounded-full border-2 border-dashed border-[var(--sys-primary)]/50 flex items-center justify-center font-mono text-xs text-[var(--sys-primary)]">
+              <div className="absolute inset-0 swiss-grid-bg bg-[var(--sys-surface-lowest)] flex items-center justify-between gap-3 px-4 sm:px-12">
+                <div className="w-28 h-28 sm:w-40 sm:h-40 rounded-full border-2 border-dashed border-[var(--sys-primary)]/50 flex items-center justify-center font-mono text-[10px] sm:text-xs text-center text-[var(--sys-primary)] shrink-0">
                   LAYOUT GRID
                 </div>
-                <div className="w-56 h-32 rounded-xl bg-[var(--sys-primary-container)] border border-[var(--sys-primary)] p-4 flex flex-col justify-between">
-                  <span className="font-mono text-[10px] text-[var(--sys-on-primary-container)]">
+                <div className="w-36 h-24 sm:w-56 sm:h-32 rounded-xl bg-[var(--sys-primary-container)] border border-[var(--sys-primary)] p-3 sm:p-4 flex flex-col justify-between shrink-0">
+                  <span className="font-mono text-[9px] sm:text-[10px] text-[var(--sys-on-primary-container)]">
                     COLOUR ACCENT CARD
                   </span>
-                  <span className="font-bold text-sm text-[var(--sys-on-primary-container)]">
+                  <span className="font-bold text-xs sm:text-sm text-[var(--sys-on-primary-container)]">
                     Blur Preview Card
                   </span>
                 </div>
@@ -292,25 +294,25 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
                 WebkitBackdropFilter: `blur(${blurRadius}px) saturate(${saturation}%)`,
               }}
               className={cn(
-                "relative z-10 w-full max-w-lg rounded-3xl p-5 transition-all duration-300",
+                "relative z-10 w-full max-w-lg rounded-2xl sm:rounded-3xl p-4 sm:p-5 transition-all duration-300",
                 glassVariant === "regular" ? "liquid-glass-regular" : "liquid-glass-clear"
               )}
             >
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[var(--sys-primary)] flex items-center justify-center text-[var(--sys-on-primary)] shadow-md">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[var(--sys-primary)] flex items-center justify-center text-[var(--sys-on-primary)] shadow-md shrink-0">
                     <Sparkle size={20} weight="fill" />
                   </div>
-                  <div>
-                    <div className="text-sm font-bold text-[var(--sys-on-surface)]">
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-bold text-[var(--sys-on-surface)]">
                       Floating Control Bar ({glassVariant === "regular" ? "Frosted Glass" : "Clear Glass"})
                     </div>
-                    <div className="text-xs text-[var(--sys-on-surface-secondary)]">
+                    <div className="text-[11px] sm:text-xs text-[var(--sys-on-surface-secondary)]">
                       {blurRadius}px Blur • {saturation}% Colour Richness
                     </div>
                   </div>
                 </div>
-                <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[var(--sys-surface-high)]/80 text-[var(--sys-on-surface)] border border-[var(--sys-outline)]">
+                <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[var(--sys-surface-high)]/80 text-[var(--sys-on-surface)] border border-[var(--sys-outline)] shrink-0">
                   Floating Layer
                 </span>
               </div>
@@ -400,7 +402,7 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
         </div>
 
         {/* Right Controls: Adjust Glass Effect & Surface Guide */}
-        <div className="lg:col-span-4 tonal-card p-6 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-4 tonal-card p-4 sm:p-6 flex flex-col justify-between space-y-6">
           <div className="space-y-5">
             <div className="flex items-center gap-2 border-b border-[var(--sys-outline-variant)] pb-4">
               <SlidersHorizontal size={18} className="text-[var(--sys-primary)]" />
@@ -483,7 +485,7 @@ export const SurfacesGlassSection: React.FC<{ theme: "dark" | "light" }> = ({ th
             </div>
 
             {/* 35% Dimming Toggle */}
-            <div className="p-3.5 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] flex items-center justify-between gap-3">
               <div className="pr-3">
                 <div className="text-xs font-semibold text-[var(--sys-on-surface)]">
                   Dim Bright Backgrounds

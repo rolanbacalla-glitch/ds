@@ -183,8 +183,8 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
       {/* Specimen Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* 04.1: Buttons & Interactive Shape Bounce */}
-        <div id="comp-buttons" className="scroll-mt-24 lg:col-span-6 tonal-card p-6 flex flex-col justify-between space-y-6">
-          <div className="flex items-center justify-between border-b border-[var(--sys-outline-variant)] pb-3.5">
+        <div id="comp-buttons" className="scroll-mt-24 lg:col-span-6 tonal-card p-4 sm:p-6 flex flex-col justify-between space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sys-outline-variant)] pb-3.5">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">
                 Buttons & Actions
@@ -246,7 +246,7 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
           </div>
 
           {/* Interactive Shape-Morph Toggle Demo */}
-          <div className="p-4 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] flex items-center justify-between gap-4">
+          <div className="p-4 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div className="space-y-0.5">
               <div className="text-xs font-semibold text-[var(--sys-on-surface)]">
                 Playful Corner Bounce
@@ -275,17 +275,17 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
         </div>
 
         {/* 04.2: Tactile Controls, Segmented Bar & Slider */}
-        <div className="lg:col-span-6 tonal-card p-6 flex flex-col justify-between space-y-6">
-          <div className="flex items-center justify-between border-b border-[var(--sys-outline-variant)] pb-3.5">
-            <div>
+        <div className="lg:col-span-6 tonal-card p-4 sm:p-6 flex flex-col justify-between space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sys-outline-variant)] pb-3.5">
+            <div className="min-w-0">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">
                 Selection Controls
               </span>
               <h3 className="text-base font-bold text-[var(--sys-on-surface)]">
-                Segmented Tabs, Sliders & Toggle Switches
+                Segmented Tabs, Sliders &amp; Toggle Switches
               </h3>
             </div>
-            <Sliders size={16} className="text-[var(--sys-primary)]" />
+            <Sliders size={16} className="text-[var(--sys-primary)] shrink-0" />
           </div>
 
           {/* Segmented Control */}
@@ -428,7 +428,7 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
         </div>
 
         {/* 04.3: Inputs, Search & Semantic Callout Banners */}
-        <div id="comp-inputs" className="scroll-mt-24 lg:col-span-5 tonal-card p-6 space-y-5">
+        <div id="comp-inputs" className="scroll-mt-24 lg:col-span-5 tonal-card p-4 sm:p-6 space-y-5">
           <div className="border-b border-[var(--sys-outline-variant)] pb-3.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">
               Inputs & Alerts
@@ -502,17 +502,17 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
         </div>
 
         {/* 04.4: Clean Data Table */}
-        <div id="comp-table" className="scroll-mt-24 lg:col-span-7 tonal-card p-6 flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between border-b border-[var(--sys-outline-variant)] pb-3.5">
-            <div>
+        <div id="comp-table" className="scroll-mt-24 lg:col-span-7 tonal-card p-4 sm:p-6 flex flex-col justify-between space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sys-outline-variant)] pb-3.5">
+            <div className="min-w-0">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">
                 Data Display
               </span>
               <h3 className="text-base font-bold text-[var(--sys-on-surface)]">
-                Component Contrast & Readability Summary
+                Component Contrast &amp; Readability Summary
               </h3>
             </div>
-            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[var(--sys-surface-high)] text-[var(--sys-on-surface-secondary)] border border-[var(--sys-outline-variant)]">
+            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[var(--sys-surface-high)] text-[var(--sys-on-surface-secondary)] border border-[var(--sys-outline-variant)] shrink-0">
               Easy to Scan
             </span>
           </div>
@@ -556,7 +556,7 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
             </table>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-[var(--sys-on-surface-tertiary)] pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--sys-on-surface-tertiary)] pt-1">
             <span>
               Clean 1px dividers and aligned numbers make dense data tables effortless to scan.
             </span>
@@ -571,7 +571,7 @@ export const ComponentsSection: React.FC<ComponentsSectionProps> = ({
       </div>
 
       {/* 04.5: Deep-Link Interactive Component Guides (/components/[componentName]) */}
-      <div id="comp-specs" className="scroll-mt-24 tonal-card p-6 space-y-5">
+      <div id="comp-specs" className="scroll-mt-24 tonal-card p-4 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--sys-outline-variant)] pb-4">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">

@@ -594,13 +594,13 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
       </div>
 
       {/* Summary Telemetry Ribbon */}
-      <div id="usability-summary" className="scroll-mt-24 grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
+      <div id="usability-summary" className="scroll-mt-24 grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
         <div className="tonal-card p-4 space-y-1">
           <div className="text-[11px] font-medium text-[var(--sys-on-surface-tertiary)] flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
             <span>Live DOM Checks</span>
           </div>
-          <div className="text-2xl font-bold text-[var(--sys-on-surface)]">
+          <div className="text-xl sm:text-2xl font-bold text-[var(--sys-on-surface)]">
             {passedCount}/{liveChecks.length || 6}{" "}
             <span className="text-xs font-medium text-emerald-500">Passed</span>
           </div>
@@ -611,7 +611,7 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
             <Gauge className="w-3.5 h-3.5 text-[var(--sys-primary)]" />
             <span>Live Contrast Pairs</span>
           </div>
-          <div className="text-2xl font-bold text-[var(--sys-on-surface)]">
+          <div className="text-xl sm:text-2xl font-bold text-[var(--sys-on-surface)]">
             {dualModePassCount}/{liveContrastPairs.length}{" "}
             <span
               className={cn(
@@ -633,7 +633,7 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
             <Monitor className="w-3.5 h-3.5 text-[var(--sys-primary)]" />
             <span>Browser Features</span>
           </div>
-          <div className="text-2xl font-bold text-[var(--sys-on-surface)]">
+          <div className="text-xl sm:text-2xl font-bold text-[var(--sys-on-surface)]">
             {supportedCapsCount}/{capabilities.length || 8}{" "}
             <span className="text-xs font-medium text-[var(--sys-on-surface-secondary)]">Native</span>
           </div>
@@ -644,7 +644,7 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
             <Compass className="w-3.5 h-3.5 text-[var(--sys-primary)]" />
             <span>Usability Rules</span>
           </div>
-          <div className="text-2xl font-bold text-[var(--sys-on-surface)]">
+          <div className="text-xl sm:text-2xl font-bold text-[var(--sys-on-surface)]">
             {USABILITY_GUIDELINES.length}{" "}
             <span className="text-xs font-medium text-[var(--sys-on-surface-secondary)]">Enforced</span>
           </div>
@@ -652,11 +652,11 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
       </div>
 
       {/* Mode Switcher Tabs */}
-      <div id="usability-tabs" className="scroll-mt-24">
+      <div id="usability-tabs" className="scroll-mt-24 overflow-x-auto max-w-full pb-0.5">
         <SlidingTabList
           activeKey={activeTab}
           ariaLabel="Usability, compatibility and checks views"
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)]"
+          className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)]"
           indicatorClassName="rounded-[var(--sys-radius-md)] bg-[var(--sys-primary)] shadow-sm"
         >
         {(
@@ -676,13 +676,13 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "relative z-10 min-h-[38px] px-3.5 py-2 rounded-[var(--sys-radius-md)] text-xs font-semibold inline-flex items-center gap-2 transition-colors duration-200 cursor-pointer",
+                "relative z-10 min-h-[38px] px-3.5 py-2 rounded-[var(--sys-radius-md)] text-xs font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer",
                 active
                   ? "text-[var(--sys-on-primary)]"
                   : "text-[var(--sys-on-surface-secondary)] hover:text-[var(--sys-on-surface)]"
               )}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4 shrink-0" />
               <span>{tab.label}</span>
             </button>
           );
@@ -697,7 +697,7 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
             {liveChecks.map((check) => (
               <div
                 key={check.id}
-                className="tonal-card p-5 flex flex-col justify-between gap-3"
+                className="tonal-card p-4 sm:p-5 flex flex-col justify-between gap-3"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-3">
@@ -738,7 +738,7 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
 
           {/* Live Dual-Polarity Contrast Audit Matrix */}
           <div id="usability-contrast" className="scroll-mt-24 tonal-card overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--sys-outline-variant)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="px-4 sm:px-5 py-4 border-b border-[var(--sys-outline-variant)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-[var(--sys-on-surface)]">
                   Live Dual-Polarity Contrast Audit Matrix
@@ -837,7 +837,7 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
           </div>
 
           {/* Interactive Token Contrast Checker Sandbox */}
-          <div className="tonal-card p-5 space-y-4">
+          <div className="tonal-card p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-[var(--sys-on-surface)]">
@@ -998,7 +998,7 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {filteredGuidelines.map((item) => (
-              <article key={item.id} className="tonal-card p-5 space-y-4">
+              <article key={item.id} className="tonal-card p-4 sm:p-5 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[11px] font-mono text-[var(--sys-primary)] font-semibold">
@@ -1052,7 +1052,7 @@ export const UsabilityChecksSection: React.FC<UsabilityChecksSectionProps> = ({ 
       {activeTab === "compatibility" && (
         <div className="space-y-6">
           {/* Live Browser Feature Detection */}
-          <div className="tonal-card p-5 space-y-4">
+          <div className="tonal-card p-4 sm:p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-[var(--sys-on-surface)]">

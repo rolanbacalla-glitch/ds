@@ -53,7 +53,7 @@ export function PanoramicFlowRail({ title, subtitle, steps }: PanoramicFlowRailP
       : "text-slate-600";
 
   return (
-    <section aria-label={title} className="tonal-card p-6 sm:p-8">
+    <section aria-label={title} className="tonal-card p-4 sm:p-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-[var(--sys-on-surface-tertiary)]">
@@ -102,7 +102,11 @@ export function PanoramicFlowRail({ title, subtitle, steps }: PanoramicFlowRailP
       </div>
 
       {/* Step Jump Pills */}
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Flow steps">
+      <div
+        className="mt-6 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+        role="tablist"
+        aria-label="Flow steps"
+      >
         {steps.map((step, index) => {
           const isActive = index === activeIndex;
           return (
@@ -112,7 +116,7 @@ export function PanoramicFlowRail({ title, subtitle, steps }: PanoramicFlowRailP
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveIndex(index)}
-              className={`min-h-[40px] rounded-lg px-3.5 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--sys-primary)] focus-visible:outline-offset-2 ${
+              className={`min-h-[40px] shrink-0 rounded-lg px-3.5 py-2 text-left text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[var(--sys-primary)] focus-visible:outline-offset-2 ${
                 isActive
                   ? "bg-[var(--sys-primary)] text-[var(--sys-on-primary)]"
                   : "border border-[var(--sys-outline-variant)] bg-[var(--sys-surface-low)] text-[var(--sys-on-surface-secondary)] hover:border-[var(--sys-outline)] hover:text-[var(--sys-on-surface)]"
@@ -126,7 +130,7 @@ export function PanoramicFlowRail({ title, subtitle, steps }: PanoramicFlowRailP
 
       {/* Adaptive Neutral Stage Preview */}
       <div
-        className={`mt-5 rounded-[var(--sys-radius-lg)] border p-6 sm:p-8 transition-colors ${resolvedStageClass}`}
+        className={`mt-5 rounded-[var(--sys-radius-lg)] border p-4 sm:p-8 transition-colors ${resolvedStageClass}`}
       >
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl">
@@ -205,10 +209,10 @@ export function PanoramicFlowRail({ title, subtitle, steps }: PanoramicFlowRailP
           }}
         >
           <div
-            className="liquid-glass-regular w-full max-w-4xl rounded-[var(--sys-radius-xl)] p-6 sm:p-8"
+            className="liquid-glass-regular flex max-h-[90vh] w-full max-w-4xl flex-col rounded-[var(--sys-radius-xl)] p-4 sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-4 border-b border-[var(--sys-outline-variant)] pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sys-outline-variant)] pb-4">
               <div>
                 <p className="font-mono text-xs uppercase tracking-wider text-[var(--sys-on-surface-tertiary)]">
                   Step {activeStep.stepNumber} of {steps.length} · {activeStep.platform}
@@ -252,7 +256,7 @@ export function PanoramicFlowRail({ title, subtitle, steps }: PanoramicFlowRailP
               </div>
             </div>
 
-            <div className="mt-5 overflow-auto rounded-xl border border-[var(--sys-outline-variant)] bg-[var(--sys-surface-lowest)] p-6">
+            <div className="mt-5 flex-1 overflow-auto rounded-xl border border-[var(--sys-outline-variant)] bg-[var(--sys-surface-lowest)] p-4 sm:p-6">
               <div
                 style={{ transform: `scale(${zoom})`, transformOrigin: "top left" }}
                 className="transition-transform duration-200"

@@ -142,7 +142,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         </header>
 
         {/* 2. Context & Constraints */}
-        <section aria-labelledby="constraints-heading" className="tonal-card p-6 sm:p-8">
+        <section aria-labelledby="constraints-heading" className="tonal-card p-5 sm:p-8">
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[var(--sys-on-surface-tertiary)]">
             <ShieldAlert className="h-4 w-4 text-[var(--sys-primary)]" aria-hidden="true" />
             Context &amp; Real-World Constraints
@@ -185,7 +185,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
           <div className="space-y-4">
             {study.decisions.map((decision) => (
-              <article key={decision.heading} className="tonal-card p-6 sm:p-8">
+              <article key={decision.heading} className="tonal-card p-5 sm:p-8">
                 <h3 className="text-lg font-semibold tracking-tight text-[var(--sys-on-surface)]">
                   {decision.heading}
                 </h3>
@@ -229,7 +229,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
         {/* 5. Outcomes, Learnings & Source Artefact Map */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="tonal-card p-6 lg:col-span-7 sm:p-8">
+          <div className="tonal-card p-5 lg:col-span-7 sm:p-8">
             <p className="font-mono text-xs uppercase tracking-widest text-[var(--sys-on-surface-tertiary)]">
               Outcomes &amp; Reflection
             </p>
@@ -260,7 +260,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             </div>
           </div>
 
-          <div className="tonal-card p-6 lg:col-span-5 sm:p-8">
+          <div className="tonal-card p-5 lg:col-span-5 sm:p-8">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[var(--sys-on-surface-tertiary)]">
               <FileImage className="h-4 w-4 text-[var(--sys-primary)]" aria-hidden="true" />
               Consolidated Album Artefacts
@@ -275,8 +275,8 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                     href={artefact.assetHref ?? "#"}
                     className="flex items-center justify-between gap-3 rounded-lg border border-[var(--sys-outline-variant)] bg-[var(--sys-surface-low)] p-3 transition-colors hover:border-[var(--sys-outline)] focus-visible:outline-2 focus-visible:outline-[var(--sys-primary)] focus-visible:outline-offset-2"
                   >
-                    <div>
-                      <p className="font-mono text-xs font-medium text-[var(--sys-on-surface)]">
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs font-medium text-[var(--sys-on-surface)] break-all">
                         {artefact.filename}
                       </p>
                       <p className="mt-0.5 text-[11px] text-[var(--sys-on-surface-secondary)]">

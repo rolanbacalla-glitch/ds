@@ -74,7 +74,7 @@ export function HardwareStateSwitcher() {
   return (
     <section
       aria-label="Interactive Cambridge Audio Hardware-to-App Split View"
-      className="tonal-card p-6 sm:p-8"
+      className="tonal-card p-4 sm:p-8"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[var(--sys-outline-variant)] pb-6">
         <div>
@@ -119,7 +119,7 @@ export function HardwareStateSwitcher() {
       {/* Split View: Physical Brushed-Aluminium Chassis vs. Mobile Companion */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Brushed Aluminium Hardware Bezel */}
-        <div className="lg:col-span-8 flex flex-col justify-between rounded-[var(--sys-radius-lg)] border border-white/15 bg-gradient-to-b from-[#2A2D33] via-[#1C1E22] to-[#141619] p-5 sm:p-6 text-white shadow-inner">
+        <div className="lg:col-span-8 flex flex-col justify-between rounded-[var(--sys-radius-lg)] border border-white/15 bg-gradient-to-b from-[#2A2D33] via-[#1C1E22] to-[#141619] p-4 sm:p-6 text-white shadow-inner">
           <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-neutral-400">
             <span className="flex items-center gap-2">
               <Speaker className="h-3.5 w-3.5" aria-hidden="true" />

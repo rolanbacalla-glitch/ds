@@ -58,9 +58,9 @@ export const MotionGeometrySection: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Concentric Radius Interactive Calculator */}
-        <div className="lg:col-span-6 tonal-card p-6 space-y-6">
-          <div className="flex items-center justify-between border-b border-[var(--sys-outline-variant)] pb-3.5">
-            <div>
+        <div className="lg:col-span-6 tonal-card p-4 sm:p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sys-outline-variant)] pb-3.5">
+            <div className="min-w-0">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">
                 Nested Corner Calculator
               </span>
@@ -68,7 +68,7 @@ export const MotionGeometrySection: React.FC = () => {
                 Outer Corner ({outerRadius}px) = Inner Corner ({innerRadius}px) + Padding ({padding}px)
               </h3>
             </div>
-            <ArrowsOutCardinal size={18} className="text-[var(--sys-primary)]" />
+            <ArrowsOutCardinal size={18} className="text-[var(--sys-primary)] shrink-0" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -110,19 +110,19 @@ export const MotionGeometrySection: React.FC = () => {
           </div>
 
           {/* Live Concentric Visualizer */}
-          <div className="flex items-center justify-center py-6 bg-[var(--sys-surface-lowest)] rounded-xl border border-[var(--sys-outline-variant)]">
+          <div className="flex items-center justify-center py-6 px-3 overflow-hidden bg-[var(--sys-surface-lowest)] rounded-xl border border-[var(--sys-outline-variant)]">
             <div
               style={{
                 borderRadius: `${outerRadius}px`,
                 padding: `${padding}px`,
               }}
-              className="bg-[var(--sys-surface-high)] border-2 border-[var(--sys-primary)] transition-all duration-150 shadow-lg"
+              className="bg-[var(--sys-surface-high)] border-2 border-[var(--sys-primary)] transition-all duration-150 shadow-lg max-w-full"
             >
               <div
                 style={{
                   borderRadius: `${innerRadius}px`,
                 }}
-                className="px-6 py-4 bg-[var(--sys-primary)] text-[var(--sys-on-primary)] text-xs font-bold tabular-nums"
+                className="px-4 sm:px-6 py-3 sm:py-4 bg-[var(--sys-primary)] text-[var(--sys-on-primary)] text-xs font-bold tabular-nums text-center"
               >
                 Inner {innerRadius}px • Outer {outerRadius}px
               </div>
@@ -131,9 +131,9 @@ export const MotionGeometrySection: React.FC = () => {
         </div>
 
         {/* Motion Curve Choreography */}
-        <div className="lg:col-span-6 tonal-card p-6 flex flex-col justify-between space-y-6">
-          <div className="flex items-center justify-between border-b border-[var(--sys-outline-variant)] pb-3.5">
-            <div>
+        <div className="lg:col-span-6 tonal-card p-4 sm:p-6 flex flex-col justify-between space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--sys-outline-variant)] pb-3.5">
+            <div className="min-w-0">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sys-primary)]">
                 Animation Feel & Timing
               </span>
@@ -173,14 +173,14 @@ export const MotionGeometrySection: React.FC = () => {
                 key={c.token}
                 className="p-3.5 rounded-xl bg-[var(--sys-surface-lowest)] border border-[var(--sys-outline-variant)] space-y-2"
               >
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <span className="font-semibold text-[var(--sys-on-surface)]">
                     {c.name}{" "}
                     <span className="font-mono text-[11px] font-normal text-[var(--sys-primary)]">
                       ({c.token})
                     </span>
                   </span>
-                  <span className="font-mono text-[var(--sys-on-surface-tertiary)]">{c.duration}</span>
+                  <span className="font-mono text-[var(--sys-on-surface-tertiary)] shrink-0">{c.duration}</span>
                 </div>
                 <p className="text-xs text-[var(--sys-on-surface-secondary)]">{c.role}</p>
                 <div className="h-2 rounded-full bg-[var(--sys-surface-high)] overflow-hidden">

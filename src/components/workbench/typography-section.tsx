@@ -160,16 +160,16 @@ export const TypographySection: React.FC = () => {
           {typeScale.map((row) => (
             <div
               key={row.token}
-              className="p-5 sm:p-6 flex flex-col gap-2.5 hover:bg-[var(--sys-surface-low)]/60 transition-colors"
+              className="p-4 sm:p-6 flex flex-col gap-2.5 hover:bg-[var(--sys-surface-low)]/60 transition-colors"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-[var(--sys-on-surface)]">{row.role}</span>
                   <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--sys-surface-low)] text-[var(--sys-primary)]">
                     {row.token}
                   </code>
                 </div>
-                <div className="flex items-center gap-2.5 text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono text-[var(--sys-on-surface-tertiary)] tabular-nums">
                   <span>{row.size}</span>
                   <span>·</span>
                   <span>LH {row.lineHeight}</span>
@@ -180,7 +180,7 @@ export const TypographySection: React.FC = () => {
 
               <div
                 className={cn(
-                  "text-[var(--sys-on-surface)] transition-all duration-150",
+                  "text-[var(--sys-on-surface)] transition-all duration-150 break-words",
                   row.className,
                   emphasized ? row.emphWeight : row.baseWeight
                 )}
@@ -289,8 +289,8 @@ export const TypographySection: React.FC = () => {
       {/* Concise Rationale */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {typographyRationale.map((item) => (
-          <div key={item.role} className="tonal-card p-5 space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
+          <div key={item.role} className="tonal-card p-4 sm:p-5 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-[11px] font-mono text-[var(--sys-on-surface-tertiary)]">
                 {item.role}
               </span>
