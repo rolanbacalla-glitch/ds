@@ -9,6 +9,7 @@
 .ml-spin-fast,
 .ml-spin-slow,
 .ml-spin-reverse,
+.ml-spin-sweep,
 .ml-square-turn,
 .ml-hex-spin,
 .ml-hourglass-flip {
@@ -93,6 +94,10 @@
 
 .ml-spin-reverse {
   animation: ml-spin-reverse calc(1.35s / var(--ml-speed, 1)) linear infinite;
+}
+
+.ml-spin-sweep {
+  animation: ml-spin calc(1.6s / var(--ml-speed, 1)) linear infinite;
 }
 
 .ml-square-turn {
@@ -450,29 +455,24 @@
   animation: ml-mandala-dot calc(1.35s / var(--ml-speed, 1)) ease-in-out infinite;
 }
 
-/* 9. Circle Line Sweep (Dot -> 155° Arc -> Dot at 12 o'clock) */
+/* 9. Circle Line Sweep (Continuous linear orbit + smooth 258° arc expand/retract) */
 @keyframes ml-circle-line {
   0% {
-    stroke-dasharray: 0.1 98;
+    stroke-dasharray: 4 102;
     stroke-dashoffset: 0;
   }
-  35% {
-    stroke-dasharray: 42 98;
-    stroke-dashoffset: 0;
+  50% {
+    stroke-dasharray: 72 102;
+    stroke-dashoffset: -20;
   }
-  58% {
-    stroke-dasharray: 42 98;
-    stroke-dashoffset: -28;
-  }
-  96%,
   100% {
-    stroke-dasharray: 0.1 98;
-    stroke-dashoffset: -97.39;
+    stroke-dasharray: 4 102;
+    stroke-dashoffset: -100.5;
   }
 }
 
 .ml-circle-line {
-  animation: ml-circle-line calc(1.3s / var(--ml-speed, 1)) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation: ml-circle-line calc(1.6s / var(--ml-speed, 1)) cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* 10. Touch & Pointer Gesture Animations (Apple HIG & Material Design Groupset) */
