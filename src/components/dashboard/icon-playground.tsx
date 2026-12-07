@@ -297,7 +297,7 @@ export const IconPlayground: React.FC = () => {
             <strong className="font-medium text-[var(--sys-on-surface)]">
               Google Material Symbols
             </strong>{" "}
-            (2,120+ symbols),{" "}
+            (2,100+ symbols),{" "}
             <strong className="font-medium text-[var(--sys-on-surface)]">Phosphor Icons</strong>{" "}
             (1,040+ glyphs), and custom media icons. Search by name, keyword, or action (e.g.{" "}
             <code className="font-mono">volume</code>, <code className="font-mono">settings</code>,{" "}
@@ -364,7 +364,8 @@ export const IconPlayground: React.FC = () => {
               {/* Live Icon Rendering */}
               {selectedIcon.source === "material" ? (
                 <span
-                  className="material-symbols-outlined text-[var(--sys-primary)] select-none transition-all duration-150"
+                  aria-hidden="true"
+                  className="material-symbols-outlined max-w-full overflow-hidden text-[var(--sys-primary)] select-none transition-all duration-150"
                   style={{
                     fontSize: `${size}px`,
                     fontVariationSettings: `'FILL' ${
@@ -403,14 +404,14 @@ export const IconPlayground: React.FC = () => {
             <div className="text-xs font-medium text-[var(--sys-on-surface-secondary)]">
               Stroke Weight
             </div>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-2 min-[440px]:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-1.5">
               {(["thin", "light", "regular", "bold"] as const).map((w) => (
                 <button
                   key={w}
                   type="button"
                   onClick={() => setWeight(w)}
                   className={cn(
-                    "py-2 px-2 rounded-lg text-xs font-mono capitalize border transition-all cursor-pointer",
+                    "py-2 px-2 rounded-lg text-xs font-mono capitalize border transition-all cursor-pointer truncate",
                     weight === w
                       ? "bg-[var(--sys-primary)] text-[var(--sys-on-primary)] border-[var(--sys-primary)] font-semibold"
                       : "bg-[var(--sys-surface-lowest)] text-[var(--sys-on-surface-secondary)] border-[var(--sys-outline-variant)] hover:text-[var(--sys-on-surface)]"
@@ -641,9 +642,10 @@ export const IconPlayground: React.FC = () => {
                 return (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => setSelectedIcon(item)}
                     className={cn(
-                      "p-3 rounded-xl border flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer min-h-[76px]",
+                      "p-3 rounded-xl border flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer min-h-[76px] overflow-hidden",
                       active
                         ? "bg-[var(--sys-primary-container)] text-[var(--sys-on-primary-container)] border-[var(--sys-primary)] shadow-xs"
                         : "bg-[var(--sys-surface-lowest)] text-[var(--sys-on-surface-secondary)] border-[var(--sys-outline-variant)] hover:border-[var(--sys-outline)] hover:text-[var(--sys-on-surface)]"
@@ -652,7 +654,8 @@ export const IconPlayground: React.FC = () => {
                   >
                     {item.source === "material" ? (
                       <span
-                        className="material-symbols-outlined text-[22px] select-none"
+                        aria-hidden="true"
+                        className="material-symbols-outlined max-w-full overflow-hidden text-[22px] select-none"
                         style={{
                           fontVariationSettings: `'FILL' ${
                             active && filled ? 1 : 0
