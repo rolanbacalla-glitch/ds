@@ -13,6 +13,7 @@
     "accordion": { "file": "accordion.tsx", "description": "Solid tonal disclosure accordion with ARIA controls" },
     "skeleton-progress": { "file": "skeleton-progress.tsx", "description": "Recessed skeleton loaders and determinate/indeterminate progress bars" },
     "avatar": { "file": "avatar.tsx", "description": "Avatar with initials fallback, status ring, and stacked AvatarGroup" },
-    "navigation": { "file": "navigation.tsx", "description": "Keyboard-accessible Pagination and semantic Breadcrumbs" }
+    "navigation": { "file": "navigation.tsx", "description": "Keyboard-accessible Pagination and semantic Breadcrumbs" },
+    "data-table": { "file": "data-table.tsx", "description": "Sortable, searchable, selectable semantic DataTable with aria-sort and tabular numerals" }
   }
 }

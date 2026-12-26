@@ -210,6 +210,20 @@
    TIER 3: COMPONENT & MATERIAL UTILITIES
    ============================================================================ */
 
+/* Scope wrapper so @antigravity/ui primitives inherit live OKLCH brand seed accents */
+.live-seed-scope {
+  --bg-action-primary: var(--sys-primary);
+  --bg-action-primary-hover: var(--sys-primary-strong);
+  --bg-action-primary-subtle: var(--sys-primary-container);
+  --text-on-action: var(--sys-on-primary);
+  --border-focus-ring: var(--sys-primary);
+  --sys-color-action-primary: var(--sys-primary);
+  --sys-color-bg-action-primary-hover: var(--sys-primary-strong);
+  --sys-color-bg-action-primary-subtle: var(--sys-primary-container);
+  --sys-color-text-on-action: var(--sys-on-primary);
+  --sys-color-border-focus: var(--sys-primary);
+}
+
 /* Z-Level 1: Content Surface Card (crisp hairline border, flat tonal elevation) */
 .tonal-card {
   background-color: var(--sys-surface-lowest);

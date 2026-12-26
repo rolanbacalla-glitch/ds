@@ -434,7 +434,7 @@ export const ModalDialog: React.FC<ModalDialogProps> = ({
       {
         slot: "03. Interactive Data Row (<tr>)",
         element: "tr[aria-selected='true | false']",
-        geometry: "Height: 48px • Font: JetBrains Mono tabular-nums • 1px bottom hairline",
+        geometry: "Height: 48px • Font: Geist Mono tabular-nums • 1px bottom hairline",
         tokenBinding: "--comp-data-table-bg-row-hover -> var(--bg-surface-hover)",
       },
       {
@@ -581,7 +581,7 @@ export const TokenAuditTable: React.FC<{ rows: TokenAuditRow[] }> = ({ rows }) =
       {
         slot: "03. Label & Leading Icon",
         element: "span.font-semibold + Phosphor Icon (16px)",
-        geometry: "Font: 13px Plus Jakarta Sans 600 • Gap: 8px",
+        geometry: "Font: 13px Geist Sans 600 • Gap: 8px",
         tokenBinding: "--comp-button-text-primary -> var(--text-on-action)",
       },
     ],

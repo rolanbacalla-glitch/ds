@@ -35,6 +35,7 @@ export type DocSectionId =
   | "typography"
   | "surfaces"
   | "components"
+  | "patterns"
   | "icons"
   | "animations"
   | "accessibility"
@@ -80,9 +81,16 @@ export const DOC_NAV_ITEMS: NavItem[] = [
   {
     id: "components",
     label: "Components",
-    description: "Interactive UI primitives and states",
+    description: "All 14 @antigravity/ui primitives and API tables",
     group: "Library",
     icon: Cube,
+  },
+  {
+    id: "patterns",
+    label: "Patterns & Examples",
+    description: "Composed dashboards, settings, auth, and shell screens",
+    group: "Library",
+    icon: Stack,
   },
   {
     id: "icons",
@@ -142,9 +150,11 @@ const SECTION_TOC_MAP: Partial<
   ],
   components: [
     { id: "comp-buttons", label: "Buttons & Controls" },
-    { id: "comp-inputs", label: "Inputs & Callouts" },
-    { id: "comp-table", label: "Data Table" },
-    { id: "comp-specs", label: "Component Guides" },
+    { id: "comp-catalog", label: "Full Package Catalogue" },
+    { id: "comp-specs", label: "Deep-Dive Specs" },
+  ],
+  patterns: [
+    { id: "patterns", label: "Pattern Explorer" },
   ],
   accessibility: [
     { id: "usability", label: "Overview & Live Scan" },

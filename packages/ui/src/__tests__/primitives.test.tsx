@@ -1,6 +1,6 @@
 import * as React from "react";
 import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
+import { render, fireEvent } from "@testing-library/react";
 import {
   Button,
   FormField,
@@ -17,6 +17,7 @@ import {
   AvatarGroup,
   Pagination,
   Breadcrumbs,
+  DataTable,
 } from "../index";
 
 describe("@antigravity/ui primitives", () => {
@@ -118,5 +119,37 @@ describe("@antigravity/ui primitives", () => {
     expect(getByText("+1")).toBeTruthy();
     expect(getByRole("navigation", { name: "Pagination" })).toBeTruthy();
     expect(getByRole("navigation", { name: "Breadcrumb" })).toBeTruthy();
+  });
+
+  it("renders DataTable with search filtering, aria-sort toggling, and row selection", () => {
+    const rows = [
+      { id: "r1", token: "--sys-primary", ratio: 8.4 },
+      { id: "r2", token: "--sys-surface", ratio: 14.2 },
+    ];
+    const { getByRole, getByLabelText, queryByText, getByText } = render(
+      <DataTable
+        searchable
+        selectable
+        searchPlaceholder="Filter tokens"
+        columns={[
+          { key: "token", header: "Token", sortable: true },
+          { key: "ratio", header: "Ratio", sortable: true },
+        ]}
+        rows={rows}
+      />
+    );
+
+    const sortBtn = getByRole("button", { name: /Ratio/i });
+    fireEvent.click(sortBtn);
+    expect(sortBtn.closest("th")?.getAttribute("aria-sort")).toBe("ascending");
+    fireEvent.click(sortBtn);
+    expect(sortBtn.closest("th")?.getAttribute("aria-sort")).toBe("descending");
+
+    fireEvent.click(getByLabelText("Select row r1"));
+    expect(getByText(/1 selected/i)).toBeTruthy();
+
+    fireEvent.change(getByLabelText("Filter tokens"), { target: { value: "primary" } });
+    expect(getByText("--sys-primary")).toBeTruthy();
+    expect(queryByText("--sys-surface")).toBeNull();
   });
 });

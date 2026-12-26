@@ -71,4 +71,9 @@ export {
   type BreadcrumbsProps,
   type BreadcrumbItem,
 } from "./navigation";
+export {
+  DataTable,
+  type DataTableProps,
+  type DataTableColumn,
+} from "./data-table";
 export { cn, FOCUS_RING_CLASSES } from "./utils";

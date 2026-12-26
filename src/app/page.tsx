@@ -9,6 +9,7 @@ import { TokenEngineSection } from "@/components/workbench/token-engine-section"
 import { SurfacesGlassSection } from "@/components/workbench/surfaces-glass-section";
 import { TypographySection } from "@/components/workbench/typography-section";
 import { ComponentsSection } from "@/components/workbench/components-section";
+import { PatternsSection } from "@/components/workbench/patterns-section";
 import { MotionGeometrySection } from "@/components/workbench/motion-geometry-section";
 import { ExportCompilerSection } from "@/components/workbench/export-compiler-section";
 import { UsabilityChecksSection } from "@/components/workbench/usability-checks-section";
@@ -25,6 +26,7 @@ import {
   ShieldCheck,
   Code,
   ArrowRight,
+  SquaresFour,
 } from "phosphor-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useTheme } from "@/components/providers/theme-provider";
@@ -35,6 +37,7 @@ const VALID_SECTIONS: DocSectionId[] = [
   "typography",
   "surfaces",
   "components",
+  "patterns",
   "icons",
   "animations",
   "accessibility",
@@ -183,8 +186,15 @@ export default function Home() {
       id: "components",
       group: "Library",
       title: "Components",
-      summary: "Accessible Radix-backed UI primitives, form controls, dialogues, and interactive states.",
+      summary: "All 14 @antigravity/ui primitives with live previews, CLI commands, and Props tables.",
       icon: Cube,
+    },
+    {
+      id: "patterns",
+      group: "Library",
+      title: "Patterns & Examples",
+      summary: "Composed dashboard, settings, authentication, command shell, and state screens.",
+      icon: SquaresFour,
     },
     {
       id: "icons",
@@ -201,11 +211,18 @@ export default function Home() {
       icon: PlayCircle,
     },
     {
+      id: "accessibility",
+      group: "Ship",
+      title: "Accessibility & QA",
+      summary: "Live dual-polarity WCAG 2.2 AA/AAA contrast audits, usability rules, and browser checks.",
+      icon: ShieldCheck,
+    },
+    {
       id: "export",
       group: "Ship",
-      title: "Export & Accessibility",
+      title: "Export Tokens",
       summary:
-        "WCAG 2.2 checks, member starter CSS & Lottie exports, plus full Tailwind, Figma, and AI bundles by approval.",
+        "Member starter CSS & Lottie exports, plus full Tailwind v4, Figma DTCG, and AI bundles by approval.",
       icon: Code,
     },
   ];
@@ -367,6 +384,15 @@ export default function Home() {
         <ComponentsSection
           activeSpecSlug={activeSpecSlug}
           onSelectSpecSlug={setActiveSpecSlug}
+          onOpenPatterns={() => handleSelectSection("patterns")}
+        />
+      )}
+
+      {activeSection === "patterns" && (
+        <PatternsSection
+          seed={seed}
+          theme={theme}
+          onOpenComponents={() => handleSelectSection("components")}
         />
       )}
 
